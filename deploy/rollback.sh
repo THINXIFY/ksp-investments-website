@@ -7,7 +7,7 @@
 set -Eeuo pipefail
 
 BASE="${KSP_BASE:-/var/www/ksp-investments}"
-PORT="${KSP_PORT:-3700}"
+PORT="${KSP_PORT:-4330}"
 APP_NAME="${KSP_APP_NAME:-ksp-investments}"
 REL_DIR="$BASE/releases"
 HEALTH_URL="http://127.0.0.1:${PORT}"

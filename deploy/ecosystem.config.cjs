@@ -10,7 +10,7 @@
  *   shared directory into every release.
  */
 const BASE = process.env.KSP_BASE || "/var/www/ksp-investments";
-const PORT = process.env.KSP_PORT || "3700";
+const PORT = process.env.KSP_PORT || "4330";
 const NAME = process.env.KSP_APP_NAME || "ksp-investments";
 
 module.exports = {

@@ -7,11 +7,11 @@
 #   3. installs the HTTPS site: www and http redirect to https://ksp-investments.com
 #   4. tests automatic renewal (certbot's systemd timer; nginx reloads via the hook from server-setup.sh)
 #
-# Configuration: KSP_PORT (3700), KSP_SSL_EMAIL (info@ksp-investments.com, Let's Encrypt expiry notices).
+# Configuration: KSP_PORT (4330), KSP_SSL_EMAIL (info@ksp-investments.com, Let's Encrypt expiry notices).
 set -Eeuo pipefail
 
 DOMAIN="ksp-investments.com"
-PORT="${KSP_PORT:-3700}"
+PORT="${KSP_PORT:-4330}"
 EMAIL="${KSP_SSL_EMAIL:-info@ksp-investments.com}"
 SRC="$(cd "$(dirname "$0")" && pwd)/nginx"
 SITE="/etc/nginx/sites-available/ksp-investments.conf"
@@ -27,7 +27,7 @@ done
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root." >&2; exit 1; }
 log() { printf '\033[1;34m[ssl]\033[0m %s\n' "$*"; }
-install_site() { sed "s#127\.0\.0\.1:3700#127.0.0.1:${PORT}#g" "$1" > "$SITE"; ln -sfn "$SITE" "$LINK"; nginx -t; systemctl reload nginx; }
+install_site() { sed "s#127\.0\.0\.1:4330#127.0.0.1:${PORT}#g" "$1" > "$SITE"; ln -sfn "$SITE" "$LINK"; nginx -t; systemctl reload nginx; }
 
 # ---------- 1. DNS
 if [ "$SKIP_DNS" -eq 0 ]; then

@@ -10,7 +10,7 @@
 #   KSP_REPO_URL   git URL of the KSP Investments repository (required to clone; no default)
 #   KSP_BRANCH     branch to deploy                       (default: main)
 #   KSP_BASE       installation directory                 (default: /var/www/ksp-investments)
-#   KSP_PORT       local port of the Next.js server       (default: 3700, must match ecosystem.config.cjs and nginx)
+#   KSP_PORT       local port of the Next.js server       (default: 4330, must match ecosystem.config.cjs and nginx)
 #   KSP_APP_NAME   PM2 process name                       (default: ksp-investments)
 #   KEEP_RELEASES  releases to keep, 0 = never prune      (default: 3)
 #
@@ -30,7 +30,7 @@ set -Eeuo pipefail
 BASE="${KSP_BASE:-/var/www/ksp-investments}"
 REPO_URL="${KSP_REPO_URL:-}"
 BRANCH="${KSP_BRANCH:-main}"
-PORT="${KSP_PORT:-3700}"
+PORT="${KSP_PORT:-4330}"
 APP_NAME="${KSP_APP_NAME:-ksp-investments}"
 KEEP_RELEASES="${KEEP_RELEASES:-3}"
 HEALTH_URL="http://127.0.0.1:${PORT}"

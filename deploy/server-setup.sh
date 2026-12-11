@@ -3,21 +3,22 @@
 # Run as root:   bash deploy/server-setup.sh --install      (fresh server: installs packages too)
 #                bash deploy/server-setup.sh                (re-run: only checks and (re)creates missing pieces)
 #
-# --install adds:  git, curl, nginx, certbot, ufw, Node.js 22 LTS (NodeSource), PM2, a 2 GB swap file on small
-#                  servers (the Next.js build needs memory), and a firewall allowing only SSH, HTTP and HTTPS.
+# --install adds (only what is missing; safe on a server shared with other projects): git, curl, nginx, certbot,
+#                  Node.js 22 LTS if no Node exists, PM2, 2 GB swap on small servers, HTTP/HTTPS rules if ufw is active.
+#                  It never replaces another web server or an existing older Node.js, and never enables ufw.
 # Always:          dedicated non-root user, directory layout, locked-down shared/.env.local (only if missing),
 #                  PM2 start-on-boot for that user, nginx reload after certificate renewal, and the one-command
 #                  wrappers $KSP_BASE/deploy.sh and $KSP_BASE/rollback.sh.
 # Never:           overwrites an existing .env.local or private documents, touches other nginx sites, changes DNS,
 #                  or enables the KSP nginx site (that is deploy/ssl-setup.sh, once DNS points here).
 #
-# Configuration: KSP_BASE (/var/www/ksp-investments), KSP_USER (ksp), KSP_PORT (3700), KSP_APP_NAME (ksp-investments),
+# Configuration: KSP_BASE (/var/www/ksp-investments), KSP_USER (ksp), KSP_PORT (4330), KSP_APP_NAME (ksp-investments),
 #                KSP_REPO_URL (GitHub repository), KSP_BRANCH (main).
 set -Eeuo pipefail
 
 BASE="${KSP_BASE:-/var/www/ksp-investments}"
 APP_USER="${KSP_USER:-ksp}"
-PORT="${KSP_PORT:-3700}"
+PORT="${KSP_PORT:-4330}"
 APP_NAME="${KSP_APP_NAME:-ksp-investments}"
 REPO_URL="${KSP_REPO_URL:-https://github.com/THINXIFY/ksp-investments-website.git}"
 BRANCH="${KSP_BRANCH:-main}"
@@ -38,12 +39,23 @@ node_ok() { command -v node >/dev/null && node -e 'const [a,b]=process.versions.
 # ---------- packages (opt-in)
 if [ "$INSTALL" -eq 1 ]; then
   export DEBIAN_FRONTEND=noninteractive
-  log "installing system packages"
+  # Shared server: never replace another web server or an existing Node.js that other projects depend on.
+  WEB80="$(ss -ltnp 2>/dev/null | awk '$4 ~ /[:.]80$/' | grep -oE 'users:\(\("[^"]+' | head -1 | cut -d'"' -f2 || true)"
+  if [ -n "$WEB80" ] && [ "$WEB80" != "nginx" ]; then
+    echo "Port 80 is served by '$WEB80', not nginx. These configs are for nginx; stopping without changes." >&2; exit 1
+  fi
+  if command -v node >/dev/null && ! node_ok; then
+    echo "Node.js $(node -v) is installed but this site needs >= 20.9. Other projects may depend on it, so it is not" >&2
+    echo "replaced automatically. Upgrade it deliberately (or use nvm for the ksp user) and re-run. Nothing was changed." >&2
+    exit 1
+  fi
+
+  log "installing missing system packages (already installed ones are left as they are)"
   apt-get update -q
-  apt-get install -y -q ca-certificates curl gnupg git nginx certbot ufw openssl
+  apt-get install -y -q --no-upgrade ca-certificates curl gnupg git nginx certbot ufw openssl
 
   if node_ok; then
-    log "Node.js $(node -v) already installed"
+    log "Node.js $(node -v) already installed (shared, left unchanged)"
   else
     log "installing Node.js ${NODE_MAJOR} LTS (NodeSource)"
     curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
@@ -58,10 +70,13 @@ if [ "$INSTALL" -eq 1 ]; then
     grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
   fi
 
-  log "firewall: allow SSH, HTTP, HTTPS"
-  ufw allow OpenSSH >/dev/null
-  ufw allow 'Nginx Full' >/dev/null
-  ufw status | grep -q "Status: active" || ufw --force enable
+  if ufw status | grep -q "Status: active"; then
+    log "firewall active: making sure HTTP/HTTPS are allowed (existing rules untouched)"
+    ufw allow OpenSSH >/dev/null
+    ufw allow 'Nginx Full' >/dev/null
+  else
+    log "firewall (ufw) is inactive: left as is, so other projects' ports are not blocked"
+  fi
   systemctl enable --now nginx >/dev/null
 fi
 
@@ -157,8 +172,8 @@ log "one-command wrappers: $BASE/deploy.sh, $BASE/rollback.sh"
 env PATH="$PATH:$(dirname "$(command -v node)")" "$(command -v pm2)" startup systemd -u "$APP_USER" --hp "/home/$APP_USER" >/dev/null
 log "PM2 starts on boot for '$APP_USER' (service pm2-$APP_USER)"
 install -d -m 755 /etc/letsencrypt/renewal-hooks/deploy
-printf '#!/bin/sh\n# Reload nginx after a certificate renewal so the new certificate is served.\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
-chmod 755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+printf '#!/bin/sh\n# KSP Investments: reload nginx after a certificate renewal so renewed certificates are served.\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/ksp-reload-nginx.sh
+chmod 755 /etc/letsencrypt/renewal-hooks/deploy/ksp-reload-nginx.sh
 
 cat <<EOF
 
