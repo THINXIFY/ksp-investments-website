@@ -1,67 +1,115 @@
 #!/usr/bin/env bash
-# One-time, idempotent preparation of a Linux server (Ubuntu/Debian) for the KSP Investments website. Run as root.
+# One-time, idempotent preparation of a Linux VPS (Ubuntu 22.04 / 24.04, e.g. Hostinger) for ksp-investments.com.
+# Run as root:   bash deploy/server-setup.sh --install      (fresh server: installs packages too)
+#                bash deploy/server-setup.sh                (re-run: only checks and (re)creates missing pieces)
 #
-# What it does:  creates a dedicated non-root user, the directory layout, a locked-down server-side environment
-#                file (only if missing), and prints a read-only report of the server.
-# What it never does: stop/replace anything, touch other sites, touch nginx, DNS, firewall or PM2, install packages,
-#                or overwrite an existing file.
+# --install adds:  git, curl, nginx, certbot, ufw, Node.js 22 LTS (NodeSource), PM2, a 2 GB swap file on small
+#                  servers (the Next.js build needs memory), and a firewall allowing only SSH, HTTP and HTTPS.
+# Always:          dedicated non-root user, directory layout, locked-down shared/.env.local (only if missing),
+#                  PM2 start-on-boot for that user, nginx reload after certificate renewal, and the one-command
+#                  wrappers $KSP_BASE/deploy.sh and $KSP_BASE/rollback.sh.
+# Never:           overwrites an existing .env.local or private documents, touches other nginx sites, changes DNS,
+#                  or enables the KSP nginx site (that is deploy/ssl-setup.sh, once DNS points here).
 #
-# Configuration: KSP_BASE (default /var/www/ksp-investments), KSP_USER (default ksp), KSP_PORT (default 3700).
+# Configuration: KSP_BASE (/var/www/ksp-investments), KSP_USER (ksp), KSP_PORT (3700), KSP_APP_NAME (ksp-investments),
+#                KSP_REPO_URL (GitHub repository), KSP_BRANCH (main).
 set -Eeuo pipefail
 
 BASE="${KSP_BASE:-/var/www/ksp-investments}"
 APP_USER="${KSP_USER:-ksp}"
 PORT="${KSP_PORT:-3700}"
+APP_NAME="${KSP_APP_NAME:-ksp-investments}"
+REPO_URL="${KSP_REPO_URL:-https://github.com/THINXIFY/ksp-investments-website.git}"
+BRANCH="${KSP_BRANCH:-main}"
+NODE_MAJOR=22
+INSTALL=0
+for arg in "$@"; do
+  case "$arg" in
+    --install) INSTALL=1 ;;
+    *) echo "unknown option: $arg" >&2; exit 1 ;;
+  esac
+done
 
-[ "$(id -u)" -eq 0 ] || { echo "Run this script as root (sudo bash deploy/server-setup.sh)." >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || { echo "Run this script as root." >&2; exit 1; }
+log() { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
 
-echo "== Server report (read-only)"
+node_ok() { command -v node >/dev/null && node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a===20&&b>=9)?0:1)'; }
+
+# ---------- packages (opt-in)
+if [ "$INSTALL" -eq 1 ]; then
+  export DEBIAN_FRONTEND=noninteractive
+  log "installing system packages"
+  apt-get update -q
+  apt-get install -y -q ca-certificates curl gnupg git nginx certbot ufw openssl
+
+  if node_ok; then
+    log "Node.js $(node -v) already installed"
+  else
+    log "installing Node.js ${NODE_MAJOR} LTS (NodeSource)"
+    curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
+    apt-get install -y -q nodejs
+  fi
+  command -v pm2 >/dev/null || { log "installing PM2"; npm install -g pm2@latest --no-fund --no-audit; }
+
+  MEM_MB="$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo)"
+  if [ "$(swapon --noheadings | wc -l)" -eq 0 ] && [ "$MEM_MB" -lt 3500 ] && [ ! -e /swapfile ]; then
+    log "adding a 2 GB swap file (RAM ${MEM_MB} MB)"
+    fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+    grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+
+  log "firewall: allow SSH, HTTP, HTTPS"
+  ufw allow OpenSSH >/dev/null
+  ufw allow 'Nginx Full' >/dev/null
+  ufw status | grep -q "Status: active" || ufw --force enable
+  systemctl enable --now nginx >/dev/null
+fi
+
+# ---------- report
+echo
+log "server report"
 . /etc/os-release 2>/dev/null && echo "OS:        $PRETTY_NAME"
-echo "Node:      $(command -v node >/dev/null && node -v || echo 'NOT INSTALLED (need >= 20.9; Node 22 LTS recommended)')"
-echo "npm:       $(command -v npm >/dev/null && npm -v || echo 'not installed')"
-echo "git:       $(command -v git >/dev/null && git --version || echo 'NOT INSTALLED')"
-echo "pm2:       $(command -v pm2 >/dev/null && pm2 -v || echo 'not installed')"
-echo "nginx:     $(command -v nginx >/dev/null && nginx -v 2>&1 || echo 'NOT INSTALLED')"
-echo "certbot:   $(command -v certbot >/dev/null && certbot --version 2>&1 || echo 'not installed')"
+echo "Node:      $(command -v node >/dev/null && node -v || echo 'NOT INSTALLED (run with --install)')"
+echo "pm2:       $(command -v pm2 >/dev/null && pm2 -v || echo 'NOT INSTALLED (run with --install)')"
+echo "nginx:     $(command -v nginx >/dev/null && nginx -v 2>&1 || echo 'NOT INSTALLED (run with --install)')"
+echo "certbot:   $(command -v certbot >/dev/null && certbot --version 2>&1 || echo 'NOT INSTALLED (run with --install)')"
 echo "Memory:    $(free -h | awk '/^Mem:/{print $2" total, "$7" available"}')   Swap: $(free -h | awk '/^Swap:/{print $2}')"
 echo "Disk (/):  $(df -h / | awk 'NR==2{print $4" free of "$2}')"
-if ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]${PORT}$"; then
-  echo "PORT ${PORT}: ALREADY IN USE - stop here and choose another port via KSP_PORT (nothing was changed)." >&2
+echo "Firewall:  $(ufw status 2>/dev/null | head -1 || echo unknown)"
+if [ ! -e "$BASE/current" ] && ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]${PORT}$"; then
+  echo "Port ${PORT} is already used by another program. Choose another with KSP_PORT (nothing else was changed)." >&2
   exit 1
-else
-  echo "Port ${PORT}: free"
 fi
-echo "Listening: $(ss -ltn 2>/dev/null | awk 'NR>1{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
-[ -d /etc/nginx/sites-enabled ] && echo "nginx sites enabled: $(ls /etc/nginx/sites-enabled | tr '\n' ' ')"
+node_ok || { echo "Node.js >= 20.9 is required. Re-run with --install." >&2; exit 1; }
+command -v pm2 >/dev/null || { echo "PM2 is required. Re-run with --install." >&2; exit 1; }
+
+# ---------- user and directories
 echo
-
-echo "== Preparing user and directories"
 if id "$APP_USER" >/dev/null 2>&1; then
-  echo "user '$APP_USER' already exists"
+  log "user '$APP_USER' exists"
 else
-  adduser --disabled-password --gecos "KSP Investments website" "$APP_USER"
-  echo "created user '$APP_USER' (no password, no sudo)"
+  adduser --disabled-password --gecos "KSP Investments website" "$APP_USER" >/dev/null
+  log "created user '$APP_USER' (no password, no sudo)"
 fi
-
 install -d -o "$APP_USER" -g "$APP_USER" -m 755 "$BASE" "$BASE/releases"
 install -d -o "$APP_USER" -g "$APP_USER" -m 750 "$BASE/shared" "$BASE/shared/data" "$BASE/shared/logs" "$BASE/shared/documents"
 install -d -m 755 /var/www/certbot
 
+# ---------- production environment (created once, never overwritten)
 ENV_FILE="$BASE/shared/.env.local"
 if [ -e "$ENV_FILE" ]; then
-  echo "env file exists, left untouched: $ENV_FILE"
+  log "env file exists, left untouched: $ENV_FILE"
 else
   SECRET="$(openssl rand -hex 32)"
-  umask 077
-  cat > "$ENV_FILE" <<EOF
-# Server-side settings for the KSP Investments website. Never commit. Readable only by the '$APP_USER' user.
-# Until RESEND_API_KEY and both addresses are set, the contact form and document requests answer "not configured"
-# honestly (nothing pretends to send). See .env.example in the repository for every option.
+  ( umask 077; cat > "$ENV_FILE" <<EOF
+# Production settings for ksp-investments.com. Never commit. Readable only by '$APP_USER'.
+# Until RESEND_API_KEY is set, the contact form and document requests answer "not configured" (nothing is sent).
+# After any change run:  $BASE/deploy.sh --force
 RESEND_API_KEY=
-# Sender on a domain verified with Resend, e.g. "KSP Investments <website@ksp-investments.com>"
-CONTACT_FROM_EMAIL=
-# Inbox that receives enquiries (no default recipient)
-CONTACT_TO_EMAIL=
+# Sender on the domain verified in Resend (see README, "DNS records")
+CONTACT_FROM_EMAIL=KSP Investments <website@ksp-investments.com>
+CONTACT_TO_EMAIL=info@ksp-investments.com
+DOCUMENTS_FROM_EMAIL=
 OTP_HASH_SECRET=$SECRET
 OTP_STORE_PATH=$BASE/shared/data/otp-challenges.json
 # Authorised KSP PDFs only. Empty folder = online document requests stay unavailable.
@@ -72,17 +120,51 @@ TRUSTED_PROXY_HOPS=1
 GOOGLE_SITE_VERIFICATION=
 BING_SITE_VERIFICATION=
 EOF
+  )
   chown "$APP_USER:$APP_USER" "$ENV_FILE"
   chmod 600 "$ENV_FILE"
-  echo "created $ENV_FILE (mode 600). Generated a fresh OTP_HASH_SECRET."
+  log "created $ENV_FILE (mode 600) with a fresh OTP_HASH_SECRET"
 fi
+
+# ---------- one-command wrappers: $BASE/deploy.sh and $BASE/rollback.sh (regenerated on every run)
+write_wrapper() {
+  local file="$1" script="$2"
+  cat > "$file" <<EOF
+#!/usr/bin/env bash
+# Generated by deploy/server-setup.sh. Runs as root or as '$APP_USER'; the work itself always runs as '$APP_USER'.
+set -Eeuo pipefail
+export KSP_BASE="$BASE" KSP_PORT="$PORT" KSP_APP_NAME="$APP_NAME" KSP_REPO_URL="$REPO_URL" KSP_BRANCH="$BRANCH"
+as_app() { if [ "\$(id -un)" = "$APP_USER" ]; then "\$@"; else sudo -u "$APP_USER" -H env KSP_BASE="\$KSP_BASE" KSP_PORT="\$KSP_PORT" KSP_APP_NAME="\$KSP_APP_NAME" KSP_REPO_URL="\$KSP_REPO_URL" KSP_BRANCH="\$KSP_BRANCH" "\$@"; fi; }
+cd "$BASE"
+EOF
+  if [ "$script" = deploy.sh ]; then
+    cat >> "$file" <<EOF
+# Bring the source clone (and with it this release's deploy scripts) up to date, fast-forward only.
+if [ ! -d "$BASE/repo/.git" ]; then as_app git clone --branch "$BRANCH" --single-branch "$REPO_URL" "$BASE/repo"; fi
+as_app git -C "$BASE/repo" fetch --prune -q origin "$BRANCH"
+as_app git -C "$BASE/repo" merge --ff-only -q "origin/$BRANCH"
+EOF
+  fi
+  echo "as_app bash \"$BASE/repo/deploy/$script\" \"\$@\"" >> "$file"
+  chown "$APP_USER:$APP_USER" "$file"
+  chmod 755 "$file"
+}
+write_wrapper "$BASE/deploy.sh" deploy.sh
+write_wrapper "$BASE/rollback.sh" rollback.sh
+log "one-command wrappers: $BASE/deploy.sh, $BASE/rollback.sh"
+
+# ---------- PM2 start on boot, nginx reload after certificate renewal
+env PATH="$PATH:$(dirname "$(command -v node)")" "$(command -v pm2)" startup systemd -u "$APP_USER" --hp "/home/$APP_USER" >/dev/null
+log "PM2 starts on boot for '$APP_USER' (service pm2-$APP_USER)"
+install -d -m 755 /etc/letsencrypt/renewal-hooks/deploy
+printf '#!/bin/sh\n# Reload nginx after a certificate renewal so the new certificate is served.\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+chmod 755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
 
 cat <<EOF
 
-== Done. Next steps (as '$APP_USER' unless stated):
- 1. Fill in the email settings:      sudo -u $APP_USER nano $ENV_FILE
- 2. Authorised KSP PDFs (only):      copy them into $BASE/shared/documents (owner $APP_USER, mode 640)
- 3. First deploy:                    sudo -u $APP_USER env KSP_REPO_URL=<repository URL> bash -c 'cd $BASE && git clone "\$KSP_REPO_URL" repo && bash repo/deploy/deploy.sh'
- 4. PM2 on boot (as root, once):     sudo env PATH=\$PATH:\$(dirname \$(command -v node)) \$(command -v pm2) startup systemd -u $APP_USER --hp /home/$APP_USER
- 5. nginx + TLS: follow "Deployment" in README.md (deploy/nginx/ksp-investments.*.conf)
+== Done. Next steps:
+ 1. Email (Resend key):   nano $ENV_FILE
+ 2. Authorised PDFs only: cp <files> $BASE/shared/documents/ && chown $APP_USER:$APP_USER $BASE/shared/documents/* && chmod 640 $BASE/shared/documents/*
+ 3. First deployment:     $BASE/deploy.sh
+ 4. Once DNS points here: bash $BASE/repo/deploy/ssl-setup.sh
 EOF

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Rollback-safe, release-based deployment of the KSP Investments website (ksp-investments.com).
-# Run as the dedicated app user (NOT root):   bash "$KSP_BASE/repo/deploy/deploy.sh"
+# Normally started through the one-command wrapper created by server-setup.sh:   /var/www/ksp-investments/deploy.sh
+# (it fast-forwards repo/ first, so this script is always the latest version). Runs as the app user, never root.
+#
+# Downtime: the new release is installed and built next to the live one; only the final PM2 reload (a few seconds)
+# interrupts requests. A failed build changes nothing; a failed health check switches back automatically.
 #
 # Configuration (environment variables; all optional except KSP_REPO_URL on the first run):
 #   KSP_REPO_URL   git URL of the KSP Investments repository (required to clone; no default)
@@ -11,7 +15,7 @@
 #   KEEP_RELEASES  releases to keep, 0 = never prune      (default: 3)
 #
 # Layout (all under $KSP_BASE):
-#   repo/        git clone used only as a fetch source (never edited, never hard-reset)
+#   repo/        git clone used only as a source (never edited, never hard-reset; the wrapper fast-forwards it)
 #   releases/    one folder per deployment: <timestamp>-<short-commit>
 #   current      symlink to the live release (switched atomically)
 #   shared/      persistent across deployments: .env.local (secrets), data/ (OTP store), documents/ (authorised PDFs), logs/
