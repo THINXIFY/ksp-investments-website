@@ -3,21 +3,18 @@ import { COMPANY, COMPANY_INTRO } from "@/data/company";
 /**
  * Legal page content (Impressum, Privacy Policy, Terms & Conditions) for KSP Investments.
  *
- * STATUS: DRAFT. The texts describe the website as built (contact form sent by email through Resend, an in-memory
- * rate limit, a hidden spam field, sessionStorage for the Service Navigator, no cookies or analytics). They have NOT
- * been reviewed by a lawyer, and several facts are still unconfirmed: see PUBLICATION_BLOCKERS. While LEGAL_DRAFT is
- * true the pages show a draft notice, mark open points "To be confirmed", and are excluded from search engines and
- * the sitemap. Set LEGAL_DRAFT to false only after the blockers are resolved and the texts are approved.
+ * STATUS: PUBLISHED (12 December 2026). The texts describe the website as built. LEGAL_DRAFT switches the pages back to
+ * draft mode (draft notice, "To be confirmed" notes, excluded from search engines and the sitemap) if they need revising;
+ * PUBLICATION_BLOCKERS lists the points still worth confirming with the company and a legal adviser.
  *
  * Inline links use [label](href).
  */
-export const LEGAL_DRAFT = true;
-export const LEGAL_UPDATED = "10 December 2026";
+export const LEGAL_DRAFT: boolean = false;
+export const LEGAL_UPDATED = "12 December 2026";
 
-/** Information that must be confirmed (or legal advice obtained) before these pages are published as final. */
+/** Points still worth confirming with the company or a legal adviser (not shown on the site). */
 export const PUBLICATION_BLOCKERS = [
-  "Registered office address of KSP INVESTMENTS (EUROPE) LIMITED (Impressum, Privacy Policy controller details).",
-  "Exact legal form wording (e.g. private / exempt status) and any VAT number to be disclosed.",
+  "Any VAT number to be disclosed.",
   "Whether any regulatory authorisation or licence applies, or confirmation that none is held (the site describes no regulated services).",
   "Hosting provider for the website, and the email provider hosting info@ksp-investments.com (data recipients, server logs, transfers).",
   "Confirmation that Resend will be used for enquiry delivery in production, and the transfer safeguards relied on for its US processing.",

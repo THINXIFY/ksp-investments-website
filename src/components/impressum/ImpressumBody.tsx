@@ -2,11 +2,11 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Briefcase, Building2, FileText, Globe, Hash, Landmark, Mail, MapPin, MessageSquare, Scale, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Briefcase, Building2, CalendarDays, FileText, Globe, Hash, Landmark, Mail, MapPin, MessageSquare, Scale, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
 import { BrandLogo } from "@/components/brand/BrandWordmark";
 import { PillButton } from "@/components/brand/PillButton";
-import { CopyButton, DraftNotice, ReviewNote } from "@/components/legal/LegalParts";
+import { CopyButton, DraftNotice } from "@/components/legal/LegalParts";
 import { COMPANY, COMPANY_INTRO } from "@/data/company";
 import { LEGAL_DRAFT } from "@/data/legal";
 
@@ -46,6 +46,7 @@ export function ImpressumBody() {
     { icon: Landmark, label: "Jurisdiction", value: COMPANY.jurisdiction },
     { icon: Briefcase, label: "Business classification", value: COMPANY.classification },
     { icon: Building2, label: "Legal structure", value: COMPANY.legalForm },
+    { icon: CalendarDays, label: "Date of incorporation", value: COMPANY.incorporated },
     { icon: Globe, label: "Website", value: COMPANY.website, href: COMPANY.url },
     { icon: MapPin, label: "Registered office", value: office },
   ];
@@ -174,14 +175,20 @@ export function ImpressumBody() {
                 {COMPANY.legalName} is registered with the {COMPANY.registry.name} under company number {COMPANY.registrationNumber}. Official company information can be checked with the registry.
               </p>
               <p className="brand-body text-[#3d4241]">Registration as a company does not in itself authorise the provision of regulated financial services. This website does not offer any regulated service.</p>
-              <ReviewNote text="Exact legal form wording, any VAT number and whether any regulatory authorisation applies." />
-              <a href={COMPANY.registry.url} target="_blank" rel="noopener noreferrer" className="font-brand-ui group inline-flex min-h-12 items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-[0.9375rem] text-brand-obsidian ring-1 ring-inset ring-brand-obsidian/15 transition-colors hover:bg-brand-porcelain hover:ring-brand-obsidian/35">
-                Malta Business Registry
-                <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand-obsidian/[0.06] transition-transform duration-500 group-hover:rotate-45">
-                  <ArrowUpRight className="size-4" strokeWidth={1.75} />
-                </span>
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              <div className="flex flex-wrap gap-3">
+                {[
+                  { href: COMPANY.recordUrl, label: "View Company Record" },
+                  { href: COMPANY.registry.url, label: "Malta Business Registry" },
+                ].map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="font-brand-ui group inline-flex min-h-12 items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-[0.9375rem] text-brand-obsidian ring-1 ring-inset ring-brand-obsidian/15 transition-colors hover:bg-brand-porcelain hover:ring-brand-obsidian/35">
+                    {l.label}
+                    <span aria-hidden className="grid size-9 place-items-center rounded-full bg-brand-obsidian/[0.06] transition-transform duration-500 group-hover:rotate-45">
+                      <ArrowUpRight className="size-4" strokeWidth={1.75} />
+                    </span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ))}
+              </div>
             </div>
           </section>
 

@@ -10,15 +10,19 @@ export const COMPANY = {
   legalName: BRAND.legalName,
   registrationNumber: BRAND.registrationNumber,
   jurisdiction: BRAND.jurisdiction,
-  /** Implied by the registered name ("Limited"). Further detail (e.g. private / exempt status) is pending confirmation. */
-  legalForm: "Limited liability company",
+  /** Legal form as recorded with the Malta Business Registry. */
+  legalForm: "Private exempt limited liability company (single member), Companies Act (Cap. 386)",
+  /** Date of incorporation with the Malta Business Registry. */
+  incorporated: "12 October 2020",
   /** Business classification, distinct from the registered legal form. Implies no licence or regulatory authorisation. */
   classification: "Investment company",
   registry: { name: "Malta Business Registry", url: "https://mbr.mt" },
+  /** Public company record (independent extract of Malta Business Registry data). */
+  recordUrl: "https://maltacompanysearch.com/company/ksp-investments-europe-limited-c-96886",
   website: BRAND.domain,
   url: BRAND.url,
   email: BRAND.contact.email,
-  /** Registered office address: pending confirmation. */
+  /** Registered office address (Malta Business Registry). */
   registeredOffice: BRAND.contact.address,
   /** Not confirmed: whether a VAT number, data protection officer or any regulatory authorisation applies. */
   vatNumber: null as string | null,

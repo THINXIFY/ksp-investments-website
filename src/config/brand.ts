@@ -31,8 +31,8 @@ export const BRAND = {
   intro: "A Malta-registered company bringing investment thinking, commercial insight and business expertise to opportunities across industries and markets.",
   contact: {
     email: "info@ksp-investments.com" as string | null,
-    /** Pending confirmation: keep null until the company confirms the address to publish. */
-    address: null as readonly string[] | null,
+    /** Registered office, as recorded with the Malta Business Registry. */
+    address: ["Office 20, Verdala Business Centre", "Level 1, LM Complex, Brewery Street", "Zone 3, Central Business District", "Birkirkara CBD 3040", "Malta"] as readonly string[] | null,
     /** Pending confirmation. */
     phone: null as string | null,
   },
