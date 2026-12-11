@@ -46,7 +46,7 @@ export const BRAND = {
 export const REGISTRATION_LINE = `Registered in ${BRAND.jurisdiction} · Company No. ${BRAND.registrationNumber}`;
 
 /**
- * Official logo files (BRAND-02), generated from public/images/logo by trimming transparent padding and scaling to
+ * Official logo files (BRAND-02), generated from the original logo files (no longer in the repository) by trimming transparent padding and scaling to
  * 240px tall. The dark-background version has the soft glow of the source file removed so it stays crisp.
  * Use `dark` on obsidian / petrol / forest surfaces and `light` on porcelain and white.
  */

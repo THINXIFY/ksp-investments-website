@@ -12,7 +12,6 @@ may be described as such.
 
 | Use | File | Photo | Photographer | Taken / published | Source |
 |---|---|---|---|---|---|
-| Not currently used (was Partnerships "Complementary Business Expertise") | `public/images/about-hero-stone.webp` | The new Kunsthaus Zürich (stone facade), Zürich, Switzerland | DD GR ([@anandass](https://unsplash.com/@anandass)), Canon EOS 5D Mark II | published 2022-10-30 | <https://unsplash.com/photos/RC6Th3LcYOs> |
 | Partnerships, Team and Services imagery | `public/images/partners-hero-boardroom.webp` | Conference room with white and grey executive chairs | Danielle Cerullo ([@dncerullo](https://unsplash.com/@dncerullo)), Canon EOS Rebel T3 | published 2020-02-25 | <https://unsplash.com/photos/bIZJRVBLfOM> |
 | Education & EdTech: sector hero and investments card | `public/images/sec-education.jpg` | Students working together on a laptop in a lecture hall | Vitaly Gariev ([@silverkblack](https://unsplash.com/@silverkblack)) | published 2025-09-19 | <https://unsplash.com/photos/kp7qkHTgSKc> |
 | Education & EdTech: overview | `public/images/sec-education-overview.jpg` | Woman with headphones working on a laptop at a desk | Vitaly Gariev ([@silverkblack](https://unsplash.com/@silverkblack)) | published 2025-09-26 | <https://unsplash.com/photos/N1T17lWmVss> |
@@ -42,7 +41,7 @@ responsible for holding the rights to use them.
 | Automotive & Mobility sector card (homepage "Where We Focus", Investments directory) | `public/images/automotive-img.jpg` |
 | Real Estate & Property sector card (homepage "Where We Focus", Investments directory) | `public/images/real-estate-malta-img.jpg`: despite the file name, the photo appears to show the Ala Wai marina, Honolulu; do not describe it as Malta |
 | Homepage About section | `public/images/home-about-img.png`: supplied by the previous owner of this codebase; confirm KSP Investments may use it, or replace it, before launch |
-| KSP Investments logos and favicon (official brand assets) | `public/images/logo/` (source files); optimised copies in `public/brand/`, `public/icons/`, `src/app/` |
+| KSP Investments logos and favicon (official brand assets) | optimised files in `public/brand/`, `public/icons/`, `src/app/` (original source files are kept outside the repository; removed from it in December 2026, still in Git history) |
 
 The remaining photographs in `public/images/` (sector, service and section imagery) were in the project before these
 records were kept; confirm their licences before launch if their source is not already documented elsewhere.
