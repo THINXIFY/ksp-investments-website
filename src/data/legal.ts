@@ -93,6 +93,7 @@ export const PRIVACY: LegalDocumentData = {
             "Optional details: your company or organisation and your telephone number, if you provide them.",
             "Confirmation that you have read this policy, given when you submit the form.",
             "Technical data: your IP address, used briefly by our server to limit repeated submissions (see “Contact form submissions”).",
+            "Private document requests: the email address you enter to request KSP documents, the date and time of each request, and whether the email was verified and the documents were delivered.",
             "Any information you include when you email us directly.",
           ],
         },
@@ -107,6 +108,7 @@ export const PRIVACY: LegalDocumentData = {
           type: "list",
           items: [
             "To read, respond to and follow up on your enquiry. Legal basis: our legitimate interest in handling business enquiries, or steps taken at your request before entering into an agreement (GDPR Article 6(1)(f) and 6(1)(b)).",
+            "To send requested KSP documents to a verified email address, to keep a record of who has requested and received them, and to follow up on those requests. Legal basis: our legitimate interest in controlling and documenting access to our corporate documents, and steps taken at your request (Article 6(1)(f) and 6(1)(b)).",
             "To protect the website and the enquiry form from spam and misuse. Legal basis: our legitimate interest in keeping the website secure (Article 6(1)(f)).",
             "To comply with legal obligations that apply to us. Legal basis: Article 6(1)(c).",
           ],
@@ -125,10 +127,18 @@ export const PRIVACY: LegalDocumentData = {
       ],
     },
     {
+      id: "document-requests",
+      title: "Private document requests",
+      blocks: [
+        { type: "p", text: "When you request our documents, we record your email address and the date and time of the request as soon as you submit it, before the verification code is sent. Each request is recorded separately, including repeated requests and requests that are not completed. We then record whether the email address was verified and whether the documents were delivered." },
+        { type: "p", text: "The one-time verification code is never stored in readable form and is not part of this record, and the record does not contain your IP address. Records are kept on our own server, can be viewed only by authorised KSP administrators in a password-protected area, and are not shared with anyone except as described under “Service providers and recipients”." },
+      ],
+    },
+    {
       id: "cookies",
       title: "Cookies and browser storage",
       blocks: [
-        { type: "p", text: "This website does not set cookies and does not use analytics, advertising or other third-party tracking tools. Fonts and images are served from our own website." },
+        { type: "p", text: "This website does not set cookies for visitors and does not use analytics, advertising or other third-party tracking tools. Fonts and images are served from our own website. The private administration area sets one strictly necessary sign-in cookie, only for authorised administrators who log in." },
         { type: "p", text: "The Service Navigator saves your answers in your browser’s session storage so that you can move between questions. This information stays on your device and is cleared when you close the tab or select Start Again. It is sent to us only if you choose to continue to the enquiry form, where your answers are used to prefill your message, which you can edit before sending." },
         { type: "p", text: "If we introduce cookies or similar technologies that require consent, we will update this policy and ask for your consent first." },
         { type: "review", text: "Confirm that the chosen hosting provider sets no cookies of its own." },
@@ -142,7 +152,7 @@ export const PRIVACY: LegalDocumentData = {
         {
           type: "list",
           items: [
-            "Resend (Resend, Inc.): email delivery service used to send enquiry form submissions to our inbox.",
+            "Resend (Resend, Inc.): email delivery service used to send enquiry form submissions to our inbox, and verification codes and requested documents to you.",
             "Our website hosting provider, which processes technical data such as IP addresses when delivering the website.",
             "Our email service provider, which stores the messages received in our inbox.",
             "Professional advisers or public authorities, where this is required by law or needed to establish or defend legal claims.",
@@ -164,6 +174,7 @@ export const PRIVACY: LegalDocumentData = {
       title: "How long we keep data",
       blocks: [
         { type: "p", text: "We keep enquiry emails only for as long as needed to deal with the enquiry and any follow-up, unless a longer period is required by law. Rate-limiting data is used for ten minutes and is not stored by the website." },
+        { type: "p", text: "Document request records are deleted automatically 12 months after the request, or earlier when an administrator deletes them. Daily backups of these records, readable only by the website’s own system account on our server, are kept for 14 days." },
         { type: "review", text: "Specific retention periods for enquiry emails and any server logs to be confirmed." },
       ],
     },

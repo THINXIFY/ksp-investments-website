@@ -26,4 +26,4 @@ export const EXPERIENCE = {
  * Inline script for <head>: decides before first paint whether the intro shows (first visit of the session, motion
  * allowed), so there is no flash and no hydration mismatch. A timer guarantees the overlay never stays.
  */
-export const INTRO_GUARD = `(function(){try{var d=document.documentElement;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('${EXPERIENCE.intro.storageKey}'))return;sessionStorage.setItem('${EXPERIENCE.intro.storageKey}','1');d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on','intro-out')},${EXPERIENCE.intro.maxMs + EXPERIENCE.intro.exitMs})}catch(e){}})();`;
+export const INTRO_GUARD = `(function(){try{var d=document.documentElement;if(location.pathname.indexOf('/admin')===0||window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('${EXPERIENCE.intro.storageKey}'))return;sessionStorage.setItem('${EXPERIENCE.intro.storageKey}','1');d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on','intro-out')},${EXPERIENCE.intro.maxMs + EXPERIENCE.intro.exitMs})}catch(e){}})();`;

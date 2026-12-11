@@ -5,6 +5,7 @@ import { isMailConfigured, renderDocumentsEmail, sendMail } from "@/lib/document
 import { clientIp, json, readJson } from "@/lib/documents-access/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { isPreview } from "@/lib/documents-access/preview";
+import { setDeliveryStatus as trackDelivery, setOtpStatus } from "@/lib/admin/doc-requests";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,18 +16,22 @@ async function deliver(challenge: OtpChallenge, preview = false): Promise<"sent"
   // Preview (development only): the flow completes without sending anything.
   if (preview) {
     await store.setDeliveryStatus(challenge.id, "sent");
+    trackDelivery(challenge.id, "sent", "preview");
     return "sent";
   }
   if (challenge.deliveryStatus === "sent") return "sent";
   if (challenge.deliveryStatus === "sending") return "in_progress";
   await store.setDeliveryStatus(challenge.id, "sending");
+  trackDelivery(challenge.id, "sending");
   try {
     const docs = await loadDocuments();
     await sendMail({ to: challenge.email, ...renderDocumentsEmail(docs.map((d) => d.filename)), attachments: docs });
     await store.setDeliveryStatus(challenge.id, "sent");
+    trackDelivery(challenge.id, "sent");
     return "sent";
   } catch {
     await store.setDeliveryStatus(challenge.id, "failed");
+    trackDelivery(challenge.id, "failed", "documents_email_failed");
     return "failed";
   }
 }
@@ -56,12 +61,14 @@ export async function POST(req: Request) {
   }
   if (Date.now() > challenge.expiresAt) return json({ error: "expired" }, 400);
   if (challenge.attemptCount >= cfg.maxAttempts) {
+    setOtpStatus(challenge.id, "failed");
     await store.invalidate(challenge.id);
     return json({ error: "too_many_attempts" }, 400);
   }
   if (!/^\d{6}$/.test(code) || !verifyOtp(code, challenge.otpHash, cfg.secret)) {
     const updated = await store.incrementAttempts(challenge.id);
     if (updated.attemptCount >= cfg.maxAttempts) {
+      setOtpStatus(challenge.id, "failed");
       await store.invalidate(challenge.id);
       return json({ error: "too_many_attempts" }, 400);
     }
@@ -69,6 +76,7 @@ export async function POST(req: Request) {
   }
 
   const verified = await store.markVerified(challenge.id);
+  setOtpStatus(challenge.id, "verified");
   const status = await deliver(verified, preview);
   return status === "in_progress" ? json({ error: "in_progress" }, 409) : json({ status, ...extra });
 }

@@ -7,6 +7,7 @@ import { ScrollRefresh } from "@/components/layout/ScrollRefresh";
 import { Intro } from "@/components/experience/Intro";
 import { PageTransitions } from "@/components/experience/PageTransitions";
 import { NavigationSound } from "@/components/experience/NavigationSound";
+import { PublicOnly } from "@/components/layout/PublicOnly";
 import { INTRO_GUARD } from "@/lib/experience";
 import { PAGES } from "@/data/seo";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -97,13 +98,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: INTRO_GUARD }} />
       </head>
       <body>
-        <Intro />
-        <PageTransitions />
-        <NavigationSound />
-        <Header />
-        <ScrollRefresh />
+        <PublicOnly>
+          <Intro />
+          <PageTransitions />
+          <NavigationSound />
+          <Header />
+          <ScrollRefresh />
+        </PublicOnly>
         {children}
-        <Footer />
+        <PublicOnly>
+          <Footer />
+        </PublicOnly>
       </body>
     </html>
   );

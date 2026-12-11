@@ -4,6 +4,7 @@ import { isMailConfigured, renderOtpEmail, sendMail } from "@/lib/documents-acce
 import { clientIp, json, readJson } from "@/lib/documents-access/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { PREVIEW_CODE, isPreview } from "@/lib/documents-access/preview";
+import { recordResend } from "@/lib/admin/doc-requests";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
 
   const code = preview ? PREVIEW_CODE : generateOtp();
   const updated = await store.replaceOtp(requestId, hashOtp(code, cfg.secret), cfg.ttlMinutes * 60_000);
+  recordResend(requestId, updated.expiresAt);
   if (!preview) {
     try {
       await sendMail({ to: updated.email, ...renderOtpEmail(code, cfg.ttlMinutes) });

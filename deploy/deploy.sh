@@ -88,7 +88,7 @@ node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(
   || fail "Node $(node -v) is too old; Next.js 16 needs >= 20.9 (Node 22 LTS recommended)."
 [ -f "$SHARED/.env.local" ] || fail "missing $SHARED/.env.local - run deploy/server-setup.sh first."
 [ "$(stat -c '%a' "$SHARED/.env.local")" = "600" ] || fail "$SHARED/.env.local must have mode 600."
-mkdir -p "$REL_DIR" "$SHARED/logs"
+mkdir -p "$REL_DIR" "$SHARED/logs" "$SHARED/backups" "$BASE/maintenance"   # maintenance/: flag folder read by nginx (ADMIN-01)
 
 # ---------- source
 if [ ! -d "$REPO/.git" ]; then

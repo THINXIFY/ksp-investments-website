@@ -34,7 +34,8 @@ done
 [ "$(id -u)" -eq 0 ] || { echo "Run this script as root." >&2; exit 1; }
 log() { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
 
-node_ok() { command -v node >/dev/null && node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>20||(a===20&&b>=9)?0:1)'; }
+# >= 22.13: the admin dashboard uses SQLite built into Node.js (node:sqlite, available without a flag since 22.13).
+node_ok() { command -v node >/dev/null && node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=13)?0:1)'; }
 
 # ---------- packages (opt-in)
 if [ "$INSTALL" -eq 1 ]; then
@@ -45,7 +46,7 @@ if [ "$INSTALL" -eq 1 ]; then
     echo "Port 80 is served by '$WEB80', not nginx. These configs are for nginx; stopping without changes." >&2; exit 1
   fi
   if command -v node >/dev/null && ! node_ok; then
-    echo "Node.js $(node -v) is installed but this site needs >= 20.9. Other projects may depend on it, so it is not" >&2
+    echo "Node.js $(node -v) is installed but this site needs >= 22.13. Other projects may depend on it, so it is not" >&2
     echo "replaced automatically. Upgrade it deliberately (or use nvm for the ksp user) and re-run. Nothing was changed." >&2
     exit 1
   fi
@@ -95,7 +96,7 @@ if [ ! -e "$BASE/current" ] && ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE
   echo "Port ${PORT} is already used by another program. Choose another with KSP_PORT (nothing else was changed)." >&2
   exit 1
 fi
-node_ok || { echo "Node.js >= 20.9 is required. Re-run with --install." >&2; exit 1; }
+node_ok || { echo "Node.js >= 22.13 is required. Re-run with --install." >&2; exit 1; }
 command -v pm2 >/dev/null || { echo "PM2 is required. Re-run with --install." >&2; exit 1; }
 
 # ---------- user and directories
@@ -108,6 +109,9 @@ else
 fi
 install -d -o "$APP_USER" -g "$APP_USER" -m 755 "$BASE" "$BASE/releases"
 install -d -o "$APP_USER" -g "$APP_USER" -m 750 "$BASE/shared" "$BASE/shared/data" "$BASE/shared/logs" "$BASE/shared/documents"
+install -d -o "$APP_USER" -g "$APP_USER" -m 700 "$BASE/shared/backups"
+# Maintenance flag folder: written by the app, only checked for existence by nginx (www-data), hence 755.
+install -d -o "$APP_USER" -g "$APP_USER" -m 755 "$BASE/maintenance"
 install -d -m 755 /var/www/certbot
 
 # ---------- production environment (created once, never overwritten)
@@ -131,6 +135,13 @@ OTP_STORE_PATH=$BASE/shared/data/otp-challenges.json
 DOCUMENTS_DIR=$BASE/shared/documents
 # nginx (deploy/nginx) overwrites X-Forwarded-For with the client address: one trusted proxy.
 TRUSTED_PROXY_HOPS=1
+# Admin dashboard (/admin). Set both with:  bash $BASE/repo/deploy/admin-credentials.sh   (never paste a plain password)
+ADMIN_EMAIL=
+ADMIN_PASSWORD_HASH=
+ADMIN_DB_PATH=$BASE/shared/data/admin.db
+MAINTENANCE_FLAG_PATH=$BASE/maintenance/enabled
+# Document request records are deleted automatically after this many days.
+DOC_REQUESTS_RETENTION_DAYS=365
 # Optional, read at build time:
 GOOGLE_SITE_VERIFICATION=
 BING_SITE_VERIFICATION=
@@ -140,6 +151,14 @@ EOF
   chmod 600 "$ENV_FILE"
   log "created $ENV_FILE (mode 600) with a fresh OTP_HASH_SECRET"
 fi
+
+# Older env files: add the admin settings that are missing (existing values are never changed).
+add_env() { grep -q "^$1=" "$ENV_FILE" || { printf '%s=%s\n' "$1" "$2" >> "$ENV_FILE"; log "added $1 to $ENV_FILE"; }; }
+add_env ADMIN_EMAIL ""
+add_env ADMIN_PASSWORD_HASH ""
+add_env ADMIN_DB_PATH "$BASE/shared/data/admin.db"
+add_env MAINTENANCE_FLAG_PATH "$BASE/maintenance/enabled"
+add_env DOC_REQUESTS_RETENTION_DAYS 365
 
 # ---------- one-command wrappers: $BASE/deploy.sh and $BASE/rollback.sh (regenerated on every run)
 write_wrapper() {
@@ -175,6 +194,11 @@ install -d -m 755 /etc/letsencrypt/renewal-hooks/deploy
 printf '#!/bin/sh\n# KSP Investments: reload nginx after a certificate renewal so renewed certificates are served.\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/ksp-reload-nginx.sh
 chmod 755 /etc/letsencrypt/renewal-hooks/deploy/ksp-reload-nginx.sh
 
+# ---------- daily admin database backup (03:17, keeps 14), in the app user's own crontab
+BACKUP_LINE="17 3 * * * $(command -v node) --no-warnings $BASE/current/scripts/backup-admin-db.mjs $BASE/shared/data/admin.db $BASE/shared/backups 14 >> $BASE/shared/logs/backup.log 2>&1 # ksp-admin-backup"
+( crontab -u "$APP_USER" -l 2>/dev/null | grep -v '# ksp-admin-backup$' || true; echo "$BACKUP_LINE" ) | crontab -u "$APP_USER" -
+log "daily admin database backup scheduled for '$APP_USER' ($BASE/shared/backups, 14 kept)"
+
 cat <<EOF
 
 == Done. Next steps:
@@ -182,4 +206,5 @@ cat <<EOF
  2. Authorised PDFs only: cp <files> $BASE/shared/documents/ && chown $APP_USER:$APP_USER $BASE/shared/documents/* && chmod 640 $BASE/shared/documents/*
  3. First deployment:     $BASE/deploy.sh
  4. Once DNS points here: bash $BASE/repo/deploy/ssl-setup.sh
+ 5. Admin sign-in:        bash $BASE/repo/deploy/admin-credentials.sh
 EOF
