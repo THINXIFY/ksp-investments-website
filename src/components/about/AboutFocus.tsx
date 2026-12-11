@@ -125,10 +125,10 @@ export function AboutFocus() {
             <span className="absolute inset-y-0 left-0 bg-brand-jade transition-[width] duration-500 ease-out-expo" style={{ width: `${((active + 1) / CATEGORIES.length) * 100}%` }} />
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Previous category" className="grid size-11 place-items-center rounded-full ring-1 ring-inset ring-white/15 transition-colors duration-300 hover:bg-white/[0.06] disabled:opacity-35">
+            <button data-nav-sound type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Previous category" className="grid size-11 place-items-center rounded-full ring-1 ring-inset ring-white/15 transition-colors duration-300 hover:bg-white/[0.06] disabled:opacity-35">
               <ArrowLeft aria-hidden strokeWidth={1.5} className="size-[1.125rem]" />
             </button>
-            <button type="button" onClick={() => goTo(active + 1)} disabled={active === CATEGORIES.length - 1} aria-label="Next category" className="grid size-11 place-items-center rounded-full bg-brand-white text-brand-obsidian transition-colors duration-300 hover:bg-brand-jade disabled:opacity-35">
+            <button data-nav-sound type="button" onClick={() => goTo(active + 1)} disabled={active === CATEGORIES.length - 1} aria-label="Next category" className="grid size-11 place-items-center rounded-full bg-brand-white text-brand-obsidian transition-colors duration-300 hover:bg-brand-jade disabled:opacity-35">
               <ArrowRight aria-hidden strokeWidth={1.5} className="size-[1.125rem]" />
             </button>
           </div>

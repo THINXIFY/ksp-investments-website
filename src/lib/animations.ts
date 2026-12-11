@@ -1,4 +1,4 @@
-import { gsap, MOTION } from "@/lib/gsap";
+import { gsap, MOTION, SplitText } from "@/lib/gsap";
 
 /**
  * Reusable GSAP building blocks. Every function must be called inside a
@@ -145,4 +145,72 @@ export function tilt(el: HTMLElement, o: { max?: number } = {}) {
     el.removeEventListener("pointermove", onMove);
     el.removeEventListener("pointerleave", onLeave);
   };
+}
+
+/**
+ * Gradient-clipped text (background-clip: text) stops painting when its text moves into transformed children, so
+ * split pieces inside a `.brand-gradient-text` element carry the gradient themselves.
+ */
+function keepGradient(parts: Element[]) {
+  parts.forEach((p) => {
+    const host = p.parentElement?.closest<HTMLElement>(".brand-gradient-text");
+    if (!host || !(p instanceof HTMLElement)) return;
+    // One gradient across the whole host, so the colour flows on from piece to piece instead of restarting.
+    const h = host.getBoundingClientRect();
+    const r = p.getBoundingClientRect();
+    p.classList.add("brand-gradient-text");
+    p.style.backgroundSize = `${h.width}px ${h.height}px`;
+    p.style.backgroundPosition = `${h.left - r.left}px ${h.top - r.top}px`;
+  });
+}
+
+/** Headline whose words rise one after another out of their own masks. */
+export function revealSplitWords(el: Element, o: TriggerOptions & { stagger?: number; duration?: number } = {}) {
+  SplitText.create(el, {
+    type: "words",
+    mask: "words",
+    wordsClass: "ksp-word",
+    autoSplit: true,
+    aria: "auto",
+    onSplit(self) {
+      gsap.set(el, { autoAlpha: 1 });
+      keepGradient(self.words);
+      return gsap.from(self.words, {
+        yPercent: 110,
+        rotate: 4,
+        transformOrigin: "0% 100%",
+        duration: o.duration ?? 1.1,
+        ease: MOTION.ease,
+        stagger: o.stagger ?? 0.07,
+        delay: o.delay ?? 0,
+        scrollTrigger: scrollConfig({ trigger: o.trigger ?? el, start: o.start ?? "top 84%" }),
+      });
+    },
+  });
+}
+
+/**
+ * Headline that rises line by line out of its own mask. Lines are measured by SplitText and re-split when the width
+ * changes (autoSplit), so wrapping stays natural at every size; screen readers keep the heading's original text.
+ */
+export function revealSplitLines(el: Element, o: TriggerOptions & { stagger?: number; duration?: number } = {}) {
+  SplitText.create(el, {
+    type: "lines",
+    mask: "lines",
+    linesClass: "ksp-line",
+    autoSplit: true,
+    aria: "auto",
+    onSplit(self) {
+      gsap.set(el, { autoAlpha: 1 });
+      keepGradient(self.lines);
+      return gsap.from(self.lines, {
+        yPercent: 110,
+        duration: o.duration ?? 1.15,
+        ease: MOTION.ease,
+        stagger: o.stagger ?? 0.1,
+        delay: o.delay ?? 0,
+        scrollTrigger: scrollConfig({ trigger: o.trigger ?? el, start: o.start ?? "top 84%" }),
+      });
+    },
+  });
 }

@@ -102,7 +102,7 @@ export function InvPhilosophy() {
               {PRINCIPLES.map((x, i) => {
                 const on = i === active;
                 return (
-                  <button
+                  <button data-nav-sound
                     key={x.title}
                     ref={(n) => {
                       btns.current[i] = n;

@@ -12,6 +12,7 @@ import { HomeApproach } from "@/components/home/HomeApproach";
 import { HomeGlobal } from "@/components/home/HomeGlobal";
 import { HomePartnerships } from "@/components/home/HomePartnerships";
 import { HomeCta } from "@/components/home/HomeCta";
+import { ToneBlend } from "@/components/home/ToneBlend";
 
 export const metadata = pageMetadata(PAGES.home);
 
@@ -34,6 +35,7 @@ export default function HomePage() {
         <HomePartnerships />
         {/* HP-03A: final CTA. */}
         <HomeCta />
+        <ToneBlend />
       </main>
     </>
   );

@@ -12,7 +12,8 @@ import {
   type TouchEvent,
 } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Mail, Pause, Play, ShieldCheck } from "lucide-react";
+import { BRAND, REGISTRATION_LINE } from "@/config/brand";
 import {
   HERO_INTERVAL_MS,
   HERO_SLIDES_V2,
@@ -255,7 +256,40 @@ export function HomeHero() {
       tilt.current.raf = requestAnimationFrame(() => tiltStep.current());
   };
 
+  // Pointer light (HERO-04): a soft jade glow that eases after the mouse. Fine pointers only; off for reduced motion.
+  const glowRef = useRef<HTMLDivElement>(null);
+  const glow = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0, on: false });
+  useEffect(() => () => cancelAnimationFrame(glow.current.raf), []);
+  const moveGlow = (e: PointerEvent<HTMLElement>) => {
+    const el = glowRef.current;
+    if (!el || reduced) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const g = glow.current;
+    g.tx = e.clientX - r.left;
+    g.ty = e.clientY - r.top;
+    if (!g.on) {
+      g.on = true;
+      g.x = g.tx;
+      g.y = g.ty;
+      el.style.opacity = "1";
+    }
+    if (g.raf) return;
+    const step = () => {
+      g.x += (g.tx - g.x) * 0.1;
+      g.y += (g.ty - g.y) * 0.1;
+      el.style.setProperty("--gx", `${g.x.toFixed(1)}px`);
+      el.style.setProperty("--gy", `${g.y.toFixed(1)}px`);
+      g.raf = Math.abs(g.tx - g.x) + Math.abs(g.ty - g.y) > 0.5 ? requestAnimationFrame(step) : 0;
+    };
+    g.raf = requestAnimationFrame(step);
+  };
+  const hideGlow = () => {
+    glow.current.on = false;
+    if (glowRef.current) glowRef.current.style.opacity = "0";
+  };
+
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse") moveGlow(e);
     if (
       e.pointerType !== "mouse" ||
       reduced ||
@@ -268,6 +302,7 @@ export function HomeHero() {
     kickTilt();
   };
   const onPointerLeave = () => {
+    hideGlow();
     tilt.current.tx = 0;
     tilt.current.ty = 0;
     kickTilt();
@@ -335,6 +370,13 @@ export function HomeHero() {
       </div>
 
       <HeroAmbient />
+
+      <div
+        ref={glowRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-700 motion-reduce:hidden"
+        style={{ background: "radial-gradient(36rem circle at var(--gx, 60%) var(--gy, 40%), rgba(112,187,165,0.11), rgba(112,187,165,0.035) 42%, transparent 70%)" }}
+      />
 
       <div data-fx="exit" className="relative mx-auto max-w-[86rem] px-5 pb-16 pt-[6.75rem] sm:px-8 sm:pb-20 sm:pt-[7.5rem] lg:px-12 lg:pb-[5.5rem] lg:pt-[8rem]">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
@@ -457,7 +499,7 @@ export function HomeHero() {
               const active = i === index;
               return (
                 <li key={s.id}>
-                  <button
+                  <button data-nav-sound
                     type="button"
                     onClick={() => goTo(i, true)}
                     aria-label={`${pad(i + 1)} ${s.label} (slide ${i + 1} of ${COUNT})`}
@@ -499,7 +541,7 @@ export function HomeHero() {
             })}
           </ol>
           <div className="flex items-center gap-2">
-            <button
+            <button data-nav-sound
               type="button"
               onClick={previous}
               aria-label="Previous slide"
@@ -511,7 +553,7 @@ export function HomeHero() {
                 className="size-[1.125rem]"
               />
             </button>
-            <button
+            <button data-nav-sound
               type="button"
               onClick={() => next()}
               aria-label="Next slide"
@@ -540,6 +582,26 @@ export function HomeHero() {
             ) : null}
           </div>
         </div>
+
+        {/* Verified company details (HERO-07): confirmed facts only, from src/config/brand.ts. */}
+        <ul className="font-brand-ui mt-5 flex flex-wrap items-center gap-x-7 gap-y-2.5 text-[0.8125rem] text-brand-silver lg:mt-4">
+          <li className="flex items-center gap-2">
+            <Building2 aria-hidden strokeWidth={1.5} className="size-4 text-brand-jade" />
+            {BRAND.legalName}
+          </li>
+          <li className="flex items-center gap-2">
+            <ShieldCheck aria-hidden strokeWidth={1.5} className="size-4 text-brand-jade" />
+            {REGISTRATION_LINE}
+          </li>
+          {BRAND.contact.email ? (
+            <li>
+              <a href={`mailto:${BRAND.contact.email}`} className="flex items-center gap-2 transition-colors duration-300 hover:text-brand-white">
+                <Mail aria-hidden strokeWidth={1.5} className="size-4 text-brand-jade" />
+                {BRAND.contact.email}
+              </a>
+            </li>
+          ) : null}
+        </ul>
       </div>
 
       {/* Announced only after a manual change, never during autoplay. */}

@@ -3,6 +3,8 @@
 import { useRef, type PointerEvent } from "react";
 import Image from "next/image";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { gsap } from "@/lib/gsap";
+import { revealSplitWords } from "@/lib/animations";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
 import { StepEdge } from "@/components/brand/StepEdge";
@@ -20,6 +22,8 @@ export interface CinematicCtaProps {
   edgeColor?: string;
   /** Font-size utility for the heading; lets a longer second line stay on one line. */
   headingSize?: string;
+  /** Homepage finale: the panel opens as a widening circle with the scroll and the heading rises word by word. */
+  cinematic?: boolean;
 }
 
 /**
@@ -27,9 +31,20 @@ export interface CinematicCtaProps {
  * photograph of glass towers on the right, fading into the panel, with gentle parallax. Ambient emerald light drifts
  * slowly and follows the pointer (fine pointers only).
  */
-export function CinematicCta({ id, headingId, eyebrow, heading, description, primary, secondary, image, edgeColor = "var(--color-brand-porcelain)", headingSize = "text-[clamp(2.375rem,1.3rem+3.4vw,4.5rem)]" }: CinematicCtaProps) {
+export function CinematicCta({ id, headingId, eyebrow, heading, description, primary, secondary, image, edgeColor = "var(--color-brand-porcelain)", headingSize = "text-[clamp(2.375rem,1.3rem+3.4vw,4.5rem)]", cinematic = false }: CinematicCtaProps) {
   const root = useRef<HTMLElement>(null);
-  useSectionReveal(root);
+  useSectionReveal(root, (el, desktop) => {
+    if (!cinematic) return;
+    const panel = el.querySelector("[data-cta-panel]");
+    const heading = el.querySelector("[data-cta-words]");
+    if (heading) revealSplitWords(heading, { trigger: heading, start: "top 85%" });
+    if (panel)
+      gsap.fromTo(
+        panel,
+        { clipPath: `circle(${desktop ? 14 : 22}% at 50% 62%)` },
+        { clipPath: "circle(150% at 50% 62%)", ease: "none", scrollTrigger: { trigger: el, start: "top 92%", end: desktop ? "top 18%" : "top 35%", scrub: 0.6 } },
+      );
+  });
 
   const light = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
@@ -44,8 +59,9 @@ export function CinematicCta({ id, headingId, eyebrow, heading, description, pri
       <StepEdge color={edgeColor} side="left" width="42%" height={3.5} className="bottom-auto! -top-px! z-20! hidden rotate-180 md:flex" />
       <StepEdge color={edgeColor} side="left" width="52%" height={2.25} className="bottom-auto! -top-px! z-20! flex rotate-180 md:hidden" />
       <div
-        data-anim
-        data-reveal-mask
+        data-anim={cinematic ? undefined : true}
+        data-reveal-mask={cinematic ? undefined : true}
+        data-cta-panel={cinematic ? true : undefined}
         onPointerMove={light}
         className="group/cta on-dark relative isolate w-full overflow-hidden bg-[linear-gradient(120deg,#101010_0%,#161818_40%,#1b2d2d_75%,#1f3233_100%)] text-brand-white"
       >
@@ -72,7 +88,7 @@ export function CinematicCta({ id, headingId, eyebrow, heading, description, pri
             <BrandLabel tone="light" data-anim data-reveal>
               {eyebrow}
             </BrandLabel>
-            <h2 id={headingId} data-anim data-reveal className={`mt-6 font-brand-ui ${headingSize} font-normal leading-[1] tracking-[-0.05em]`}>
+            <h2 id={headingId} data-anim data-reveal={cinematic ? undefined : true} data-cta-words={cinematic ? true : undefined} className={`mt-6 font-brand-ui ${headingSize} font-normal leading-[1] tracking-[-0.05em]`}>
               {heading[0]}
               <span className="brand-gradient-text block pb-[0.08em]">{heading[1]}</span>
             </h2>

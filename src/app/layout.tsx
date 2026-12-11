@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Instrument_Serif, Inter, Manrope } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -7,6 +8,7 @@ import { ScrollRefresh } from "@/components/layout/ScrollRefresh";
 import { Intro } from "@/components/experience/Intro";
 import { PageTransitions } from "@/components/experience/PageTransitions";
 import { NavigationSound } from "@/components/experience/NavigationSound";
+import { SmoothScroll } from "@/components/experience/SmoothScroll";
 import { PublicOnly } from "@/components/layout/PublicOnly";
 import { INTRO_GUARD } from "@/lib/experience";
 import { PAGES } from "@/data/seo";
@@ -103,6 +105,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <PageTransitions />
           <NavigationSound />
           <Header />
+          <SmoothScroll />
           <ScrollRefresh />
         </PublicOnly>
         {children}

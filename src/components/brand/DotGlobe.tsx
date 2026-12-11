@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useCanvasLoop } from "@/components/brand/useCanvasLoop";
 
 const DEG = Math.PI / 180;
@@ -66,6 +66,11 @@ interface DotGlobeProps {
   focus?: { lat: number; lon: number; label?: string };
   /** Let the visitor rotate the globe by dragging (mouse, pen or a horizontal swipe), with inertia. */
   draggable?: boolean;
+  /**
+   * Scroll-linked turn, 0 to 1, written by the page (e.g. a scrubbed ScrollTrigger). Below 1 the globe is rotated
+   * away by the remaining fraction of a turn, so it swings round to its resting orientation as the value reaches 1.
+   */
+  turn?: RefObject<number>;
   className?: string;
 }
 
@@ -75,12 +80,14 @@ export type GlobeMode = "markets" | "industries" | "connections";
  * Realistic dot-matrix globe: land drawn from real coastlines as lit dots (a soft terminator from the light source),
  * an atmospheric halo, rim light and a faint graticule. Slow rotation; still for reduced motion; half density on phones.
  */
-export function DotGlobe({ arcs, orbits = false, scale = 0.4, cx: cxFrac = 0.5, interactive = false, mode, draggable = false, focus, className = "" }: DotGlobeProps) {
+export function DotGlobe({ arcs, orbits = false, scale = 0.4, cx: cxFrac = 0.5, interactive = false, mode, draggable = false, focus, turn, className = "" }: DotGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [land, setLand] = useState<Float32Array | null>(null);
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const drag = useRef({ off: 0, vel: 0, down: false, lastX: 0, id: -1 });
   // Current (eased) visibility of each layer.
+  // When the arcs layer was last switched on (loop time), so the arcs draw outward from their origin each time.
+  const arcStart = useRef<number | null>(null);
   const mix = useRef({ sparkle: mode === "markets" ? 1 : 0, orbit: mode ? (mode === "industries" ? 1 : 0) : orbits ? 1 : 0, arc: mode ? (mode === "connections" ? 1 : 0) : arcs ? 1 : 0 });
 
   useEffect(() => {
@@ -165,7 +172,11 @@ export function DotGlobe({ arcs, orbits = false, scale = 0.4, cx: cxFrac = 0.5, 
       const cx = width * cxFrac;
       const cy = height * 0.5;
       const R = Math.min(width, height) * scale;
-      const rot = focus ? -focus.lon * DEG + Math.sin(time * 0.22) * 0.14 + p.x * 0.25 + d.off : -0.35 + time * 0.045 + p.x * 0.35 + d.off;
+      if (target.arc < 0.5) arcStart.current = null;
+      else if (arcStart.current === null) arcStart.current = time;
+      const drawn = still || arcStart.current === null ? 1 : Math.min(1, (time - arcStart.current) / 1.6);
+      const spin = turn ? (1 - Math.max(0, Math.min(1, turn.current))) * 2.6 : 0;
+      const rot = spin + (focus ? -focus.lon * DEG + Math.sin(time * 0.22) * 0.14 + p.x * 0.25 + d.off : -0.35 + time * 0.045 + p.x * 0.35 + d.off);
       const tilt = focus ? focus.lat * DEG * 0.8 + p.y * 0.08 : 0.32 + p.y * 0.1;
       const cr = Math.cos(rot);
       const sr = Math.sin(rot);
@@ -322,8 +333,12 @@ export function DotGlobe({ arcs, orbits = false, scale = 0.4, cx: cxFrac = 0.5, 
             const [rx, ry, rz] = rotate(x * lift, y * lift, z * lift);
             return { x: cx + rx * R, y: cy - ry * R, z: rz };
           });
+          // Draw-on: each arc grows from its origin in turn, then the travelling light begins.
+          const t0 = Math.max(0, Math.min(1, (drawn - k * 0.08) / 0.6));
+          const grown = 1 - Math.pow(1 - t0, 3);
+          const last = Math.round(grown * n);
           ctx.lineWidth = 0.8;
-          for (let i = 1; i < pts.length; i++) {
+          for (let i = 1; i <= last; i++) {
             if ((pts[i].z + pts[i - 1].z) / 2 < 0) continue;
             ctx.strokeStyle = "rgba(112,187,165,0.4)";
             ctx.beginPath();
@@ -332,7 +347,15 @@ export function DotGlobe({ arcs, orbits = false, scale = 0.4, cx: cxFrac = 0.5, 
             ctx.stroke();
           }
           const q = pts[Math.round(((time * 0.1 + k * 0.29) % 1) * n)];
-          if (q.z > 0) {
+          if (grown < 1) {
+            const h = pts[last];
+            if (h.z > 0 && last > 0) {
+              ctx.fillStyle = "rgba(232,246,240,0.9)";
+              ctx.beginPath();
+              ctx.arc(h.x, h.y, 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (q.z > 0) {
             const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 6);
             g.addColorStop(0, "rgba(232,246,240,0.9)");
             g.addColorStop(1, "rgba(112,187,165,0)");

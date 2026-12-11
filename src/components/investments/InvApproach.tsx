@@ -108,7 +108,7 @@ export function InvApproach() {
                 const on = i === active;
                 const done = i < active;
                 return (
-                  <button
+                  <button data-nav-sound
                     key={x.title}
                     ref={(n) => {
                       btns.current[i] = n;
@@ -162,10 +162,10 @@ export function InvApproach() {
                   {active < LAST ? "Scroll to continue" : "Process complete"} <span className="text-brand-jade">&middot;</span> <span className="tabular-nums text-brand-obsidian">{pad(active + 1)}</span> / {pad(N)}
                 </p>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous stage" className="grid size-11 place-items-center rounded-full bg-brand-white text-brand-obsidian ring-1 ring-inset ring-brand-obsidian/12 transition-[box-shadow,opacity] hover:ring-brand-obsidian/40 disabled:opacity-35">
+                  <button data-nav-sound type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous stage" className="grid size-11 place-items-center rounded-full bg-brand-white text-brand-obsidian ring-1 ring-inset ring-brand-obsidian/12 transition-[box-shadow,opacity] hover:ring-brand-obsidian/40 disabled:opacity-35">
                     <ArrowLeft aria-hidden strokeWidth={1.6} className="size-4" />
                   </button>
-                  <button type="button" onClick={() => go(active + 1)} disabled={active === LAST} aria-label="Next stage" className="grid size-11 place-items-center rounded-full bg-brand-obsidian text-brand-white transition-[background-color,opacity] hover:bg-brand-forest disabled:opacity-35">
+                  <button data-nav-sound type="button" onClick={() => go(active + 1)} disabled={active === LAST} aria-label="Next stage" className="grid size-11 place-items-center rounded-full bg-brand-obsidian text-brand-white transition-[background-color,opacity] hover:bg-brand-forest disabled:opacity-35">
                     <ArrowRight aria-hidden strokeWidth={1.6} className="size-4" />
                   </button>
                 </div>

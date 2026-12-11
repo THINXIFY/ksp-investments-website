@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { fadeUp } from "@/lib/animations";
+import { fadeUp, revealSplitLines } from "@/lib/animations";
 import { useMotion } from "@/hooks/useMotion";
 import { applyScrollFx } from "@/lib/scroll-fx";
 import { BrandLabel } from "@/components/brand/BrandLabel";
@@ -68,6 +68,7 @@ export function PerspectiveIntro() {
   useMotion(root, ({ desktop }) => {
     const el = root.current;
     if (!el) return;
+    el.querySelectorAll("[data-lines]").forEach((n) => revealSplitLines(n));
     fadeUp(el.querySelectorAll("[data-intro-reveal]"), { trigger: el, start: "top 80%", y: 22, stagger: 0.1 });
     // Panels rise with the scroll, each travelling further than the last (data-fx="rise").
     applyScrollFx(el, desktop);
@@ -81,7 +82,7 @@ export function PerspectiveIntro() {
             <BrandLabel data-anim data-intro-reveal>
               Who We Are
             </BrandLabel>
-            <h2 id="perspective-heading" data-anim data-intro-reveal className="brand-h2 mt-5 max-w-[14ch] text-brand-obsidian">
+            <h2 id="perspective-heading" data-anim data-lines className="brand-h2 mt-5 max-w-[14ch] text-brand-obsidian">
               Business Insight. <span className="text-brand-emerald/70">Built for Tomorrow.</span>
             </h2>
           </div>

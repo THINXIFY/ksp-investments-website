@@ -9,6 +9,7 @@ import { sectorLink } from "@/data/navigation";
 import { HOME_SECTOR_COPY } from "@/data/home-content";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { gsap } from "@/lib/gsap";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
 import { StepEdge } from "@/components/brand/StepEdge";
@@ -31,7 +32,28 @@ export function HomeSectors() {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
 
-  useSectionReveal(root);
+  useSectionReveal(root, (el, desktop) => {
+    // Directory rows are dealt in one after another, each settling from a slight angle.
+    if (desktop)
+      gsap.from(el.querySelectorAll("[data-sector-row]"), {
+      x: -36,
+      rotate: -2.5,
+      opacity: 0,
+      transformOrigin: "0% 50%",
+      duration: 0.9,
+      ease: "expo.out",
+      stagger: 0.05,
+      scrollTrigger: { trigger: el.querySelector("[data-sector-tilt]"), start: "top 80%", once: true },
+    });
+    // The photographic canvas arrives tilted back in 3D and levels out as it reaches the reading position.
+    const tilt = el.querySelector("[data-sector-tilt]");
+    if (tilt)
+      gsap.fromTo(
+        tilt,
+        { rotateX: desktop ? 14 : 8, y: desktop ? 70 : 30, transformPerspective: 1600, transformOrigin: "50% 100%" },
+        { rotateX: 0, y: 0, ease: "none", scrollTrigger: { trigger: tilt, start: "top 98%", end: "top 40%", scrub: 0.7 } },
+      );
+  });
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const select = (i: number) => {
@@ -63,7 +85,7 @@ export function HomeSectors() {
             <BrandLabel data-anim data-reveal>
               Where We Focus
             </BrandLabel>
-            <h2 id="sectors-heading" data-anim data-reveal className="mt-5 font-brand-ui text-[clamp(2.25rem,1.2rem+3.4vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.045em] [text-wrap:balance]">
+            <h2 id="sectors-heading" data-anim data-reveal data-lines className="mt-5 font-brand-ui text-[clamp(2.25rem,1.2rem+3.4vw,4.5rem)] font-normal leading-[1.02] tracking-[-0.045em] [text-wrap:balance]">
               Diverse Industries.
               <span className="block text-brand-emerald/60">A Clear Investment Focus.</span>
             </h2>
@@ -77,7 +99,7 @@ export function HomeSectors() {
         <div className="mt-10 lg:hidden">
           <div role="group" aria-label="Investment sectors" className="brand-snap -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8">
             {INVESTMENT_SECTORS.map((x, i) => (
-              <button
+              <button data-nav-sound
                 key={x.slug}
                 ref={(n) => {
                   chipRefs.current[i] = n;
@@ -108,8 +130,8 @@ export function HomeSectors() {
                 {INVESTMENT_SECTORS.map((x, i) => {
                   const on = i === active;
                   return (
-                    <li key={x.slug}>
-                      <button
+                    <li key={x.slug} data-sector-row>
+                      <button data-nav-sound
                         ref={(n) => {
                           rowRefs.current[i] = n;
                         }}
@@ -132,7 +154,7 @@ export function HomeSectors() {
           </div>
 
           {/* Photographic canvas. */}
-          <div className="relative">
+          <div data-sector-tilt className="relative">
             <div data-fx="clip" aria-live="polite" aria-atomic="true" className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-brand-obsidian sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[38.5rem]">
               {INVESTMENT_SECTORS.map((x, i) => {
                 const on = i === active;

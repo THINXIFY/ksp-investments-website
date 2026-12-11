@@ -4,11 +4,15 @@ import { useEffect } from "react";
 import { useSound } from "@/lib/sound";
 import { navigateSound } from "@/lib/sounds/navigate";
 
-/** Links and navigation controls that play the sound. Mark anything else with data-nav-sound, or opt out with data-no-sound. */
-const TARGETS = 'a[href], header button, nav button, [role="menuitem"], [role="tab"], [data-nav-sound]';
+/**
+ * Only controls that browse between items of a showcase play the sound (Where We Focus, sector and category selectors,
+ * slide and step navigation, their previous / next arrows). Mark them with data-nav-sound; links, menus, forms and
+ * other buttons stay silent.
+ */
+const TARGETS = "[data-nav-sound]";
 
 /**
- * Plays the "navigate" sound whenever a visitor clicks a link or a navigation control, site-wide. One delegated
+ * Plays the "navigate" sound when a visitor clicks a control marked data-nav-sound. One delegated
  * listener (capture phase, so it still fires when page transitions intercept the click); repeated clicks within
  * 120 ms play once. Renders nothing.
  */

@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { gsap } from "@/lib/gsap";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
 import { StepEdge } from "@/components/brand/StepEdge";
@@ -65,6 +66,24 @@ function Panel({ n, title, text, className = "", children, large = false }: Pane
   );
 }
 
+const PRINCIPLES = ["Business Fundamentals", "Research & Insight", "Risk Awareness", "Sustainable Value"];
+
+/** One row of the statement band, repeated so it always overflows the screen while it moves. */
+function PhiloTrack({ className }: { className: string }) {
+  return (
+    <div data-philo-track className={`flex w-max whitespace-nowrap will-change-transform ${className}`}>
+      {[0, 1].flatMap((k) =>
+        PRINCIPLES.map((p) => (
+          <span key={`${k}${p}`} className="flex items-center">
+            {p}
+            <span className="mx-[0.35em] inline-block size-[0.14em] rounded-full bg-brand-jade/60" />
+          </span>
+        )),
+      )}
+    </div>
+  );
+}
+
 /**
  * Section 05: investment philosophy on a deep petrol and obsidian field. One dominant feature panel and three
  * complementary ones, each with its own material: architectural photography, a monochrome facade study, a precision
@@ -74,6 +93,9 @@ export function HomePhilosophy() {
   const root = useRef<HTMLElement>(null);
 
   useSectionReveal(root, (el, desktop) => {
+    const tracks = el.querySelectorAll("[data-philo-track]");
+    if (tracks.length)
+      gsap.fromTo(tracks, { xPercent: 0 }, { xPercent: desktop ? -26 : -34, ease: "none", scrollTrigger: { trigger: tracks[0].parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } });
     if (!desktop || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -97,7 +119,7 @@ export function HomePhilosophy() {
             <BrandLabel tone="light" data-anim data-reveal>
               What Guides Us
             </BrandLabel>
-            <h2 id="philosophy-heading" data-anim data-reveal className="brand-h2 mt-5">
+            <h2 id="philosophy-heading" data-anim data-reveal data-lines className="brand-h2 mt-5">
               Strong Fundamentals.
               <span className="block text-brand-silver">Smarter Decisions.</span>
             </h2>
@@ -143,6 +165,15 @@ export function HomePhilosophy() {
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,59,55,0.35),rgba(10,18,17,0.55)_40%,rgba(10,18,17,0.95))]" />
           </Panel>
         </ul>
+      </div>
+
+      {/* Statement band: the four principles in large outlined type, gliding sideways with the scroll. Letters passing
+          the centre of the screen fill with jade. Decorative: the same words are the panel headings above. */}
+      <div aria-hidden className="pointer-events-none relative mt-16 select-none overflow-hidden py-2 font-brand-ui text-[clamp(3.25rem,1.6rem+6.4vw,9rem)] font-normal leading-[1.1] tracking-[-0.045em] lg:mt-24">
+        <PhiloTrack className="text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.24)]" />
+        <div className="absolute inset-0 py-2 [mask-image:linear-gradient(90deg,transparent_24%,#000_44%,#000_56%,transparent_76%)]">
+          <PhiloTrack className="text-brand-jade [-webkit-text-stroke:1px_var(--color-brand-jade)]" />
+        </div>
       </div>
 
       <StepEdge color="var(--color-brand-white)" side="left" width="40%" height={3.5} className="hidden md:flex" />

@@ -11,6 +11,9 @@ import { BRAND } from "@/config/brand";
 import { BrandWordmark } from "@/components/brand/BrandWordmark";
 import { PillButton } from "@/components/brand/PillButton";
 import { MegaPanel, SERVICE_GROUPS, sectorsOf } from "@/components/layout/MegaMenus";
+import { PrivateDocumentsButton } from "@/components/documents/PrivateDocumentsButton";
+import Image from "next/image";
+import { Mail } from "lucide-react";
 
 const DESKTOP_NAV_QUERY = "(min-width: 1024px)";
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -31,6 +34,32 @@ const isActive = (item: NavItem, pathname: string) =>
 /** Visible, non-inert focusable elements inside `root`. */
 const focusables = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => !n.closest("[inert]") && n.getClientRects().length > 0);
+
+/**
+ * Adaptive header (NAV-03): is the page behind the header light? Samples three points along the header's centre line
+ * and takes the first opaque background under each (photos, video and canvas count as dark). null = undecided.
+ */
+function backdropIsLight(header: HTMLElement): boolean | null {
+  let votes = 0;
+  let light = 0;
+  for (const fx of [0.2, 0.5, 0.8]) {
+    for (const el of document.elementsFromPoint(window.innerWidth * fx, 40)) {
+      if (header.contains(el) || el.closest("#mobile-menu")) continue;
+      if (/^(img|video|canvas|picture|svg)$/i.test(el.tagName)) {
+        votes++;
+        break;
+      }
+      const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (!m || m.length < 3) continue;
+      const [r, g, b, a = 1] = m.map(Number);
+      if (a < 0.5) continue;
+      votes++;
+      if (0.2126 * r + 0.7152 * g + 0.0722 * b > 160) light++;
+      break;
+    }
+  }
+  return votes ? light * 2 > votes : null;
+}
 
 interface Box {
   left: number;
@@ -54,6 +83,7 @@ export function Header() {
 
   const mega = megaState.path === pathname ? megaState.id : null;
   const open = drawerState.open && drawerState.path === pathname;
+  const [backdropLight, setBackdropLight] = useState(false);
 
   const headerRef = useRef<HTMLDivElement>(null);
   const navListRef = useRef<HTMLUListElement>(null);
@@ -179,6 +209,31 @@ export function Header() {
     };
   }, []);
 
+  // Adaptive header: re-sample the backdrop on scroll, resize and after each navigation (page transitions included).
+  useEffect(() => {
+    let raf = 0;
+    const sample = () => {
+      raf = 0;
+      const header = headerRef.current?.closest("header");
+      if (!header) return;
+      const v = backdropIsLight(header);
+      if (v !== null) setBackdropLight(v);
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(sample);
+    };
+    schedule();
+    const timers = [setTimeout(schedule, 450), setTimeout(schedule, 1300)];
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [pathname]);
+
   // Mega menu: Escape closes (focus returns to its trigger) and an outside press closes.
   useEffect(() => {
     if (!mega) return;
@@ -240,6 +295,9 @@ export function Header() {
     if (panel) focusables(panel)[0]?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
+      // Leave keys alone inside a dialog opened from the menu (Access Private Documents).
+      const t = e.target as Node | null;
+      if (panel && t && t !== document.body && t !== toggleRef.current && !panel.contains(t)) return;
       if (e.key === "Escape") {
         e.preventDefault();
         setOpen(false);
@@ -290,8 +348,10 @@ export function Header() {
   };
 
   const solid = scrolled || mega !== null;
+  /** Light glass with dark text over light sections; the mega panels and the drawer are always dark. */
+  const light = backdropLight && !mega && !open;
   /** Compact floating layout: the bar is shown and the row is padded so everything sits centred inside it. */
-  const compact = solid;
+  const compact = solid || light;
   // Never tuck away while a menu is open or keyboard focus is inside the header.
   const hideBar = tucked && !mega && !open && !focusWithin;
 
@@ -313,28 +373,30 @@ export function Header() {
           ref={headerRef}
           onPointerLeave={(e) => e.pointerType === "mouse" && closeSoon()}
           onPointerEnter={(e) => e.pointerType === "mouse" && cancelClose()}
-          className={`on-dark relative mx-auto max-w-[86rem] px-4 transition-[padding] duration-500 ease-out-expo sm:px-8 lg:px-8 xl:px-12 ${compact ? "pt-2" : "pt-0"}`}
+          className={`${light ? "" : "on-dark"} relative mx-auto max-w-[86rem] px-4 transition-[padding] duration-500 ease-out-expo sm:px-8 lg:px-8 xl:px-12 ${compact ? "pt-2" : "pt-0"}`}
         >
           {/* Floating glass bar once scrolled (its own layer: a backdrop-filter on an ancestor would trap the panels), with
               a reading-progress hairline along its lower edge. */}
           <div
             aria-hidden
-            className={`pointer-events-none absolute bottom-0 overflow-hidden ring-1 ring-inset transition-[left,right,top,border-radius,opacity,box-shadow] duration-700 ease-out-expo motion-reduce:transition-none ${
+            className={`pointer-events-none absolute bottom-0 overflow-hidden ring-1 ring-inset transition-[left,right,top,border-radius,opacity,box-shadow,background-color] duration-700 ease-out-expo motion-reduce:transition-none ${
               compact ? "inset-x-1.5 top-2 rounded-[1.375rem] sm:inset-x-4 lg:inset-x-3 xl:inset-x-7" : "inset-x-0 top-0 rounded-[2rem]"
             } ${
-              solid && !open
-                ? "opacity-100 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ring-white/[0.08] backdrop-blur-xl backdrop-saturate-150"
-                : "opacity-0 ring-transparent"
+              light
+                ? "opacity-100 shadow-[0_18px_40px_-28px_rgba(16,16,16,0.45)] ring-black/[0.07] backdrop-blur-xl backdrop-saturate-150"
+                : solid && !open
+                  ? "opacity-100 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] ring-white/[0.08] backdrop-blur-xl backdrop-saturate-150"
+                  : "opacity-0 ring-transparent"
             }`}
-            style={{ backgroundColor: "rgba(20, 24, 23, 0.84)" }}
+            style={{ backgroundColor: light ? "rgba(248, 248, 248, 0.82)" : "rgba(20, 24, 23, 0.84)" }}
           >
-            <span className="absolute inset-x-6 bottom-0 h-px bg-white/[0.06]">
+            <span className={`absolute inset-x-6 bottom-0 h-px transition-colors duration-500 ${light ? "bg-black/[0.06]" : "bg-white/[0.06]"}`}>
               <span ref={progressRef} className="block h-full origin-left bg-brand-jade/80" style={{ transform: "scaleX(0)" }} />
             </span>
           </div>
           <div className={`relative grid grid-cols-[1fr_auto] items-center gap-4 transition-[height,padding] duration-500 ease-out-expo lg:grid-cols-[1fr_auto_1fr] ${compact ? "h-16 px-2 lg:px-1" : "h-[4.5rem] lg:h-20"}`}>
             <div className="flex items-center justify-self-start" onPointerEnter={(e) => e.pointerType === "mouse" && closeSoon()}>
-              <BrandWordmark className={`origin-left transition-transform duration-500 ease-out-expo ${compact ? "scale-[0.88]" : "scale-100"}`} />
+              <BrandWordmark tone={light ? "light" : "dark"} className={`origin-left transition-transform duration-500 ease-out-expo ${compact ? "scale-[0.88]" : "scale-100"}`} />
             </div>
 
             <nav aria-label="Primary" className="hidden lg:block">
@@ -345,7 +407,9 @@ export function Header() {
                   cancelOpen();
                 }}
                 className={`relative flex items-center rounded-full p-1 ring-1 ring-inset transition-[background-color,box-shadow] duration-500 ease-out-expo ${
-                  solid && !open
+                  light
+                    ? "bg-black/[0.035] ring-black/[0.06]"
+                    : solid && !open
                     ? "bg-white/[0.03] ring-white/[0.06]"
                     : "bg-brand-emerald/60 ring-white/[0.09] shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl backdrop-saturate-150"
                 }`}
@@ -353,7 +417,7 @@ export function Header() {
                 {/* Hover pill. */}
                 <li
                   aria-hidden
-                  className={`pointer-events-none absolute inset-y-1 rounded-full bg-white/[0.07] transition-[left,width,opacity] duration-400 ease-out-expo motion-reduce:transition-none ${hoverBox ? "opacity-100" : "opacity-0"}`}
+                  className={`pointer-events-none absolute inset-y-1 rounded-full ${light ? "bg-black/[0.05]" : "bg-white/[0.07]"} transition-[left,width,opacity,background-color] duration-400 ease-out-expo motion-reduce:transition-none ${hoverBox ? "opacity-100" : "opacity-0"}`}
                   style={hoverBox ? { left: hoverBox.left, width: hoverBox.width } : undefined}
                 />
                 {/* Current-page pill. */}
@@ -368,7 +432,9 @@ export function Header() {
                 {NAV_LINKS.map((item, i) => {
                   const active = isActive(item, pathname);
                   const isOpen = !!item.mega && mega === item.mega;
-                  const label = `font-brand-ui relative inline-flex h-10 items-center text-[0.875rem] tracking-[-0.01em] transition-colors duration-300 ${active || isOpen ? "text-brand-white" : "text-[#d3dad8] hover:text-brand-white"}`;
+                  const label = `font-brand-ui relative inline-flex h-10 items-center text-[0.875rem] tracking-[-0.01em] transition-colors duration-300 ${
+                    light ? (active ? "text-brand-obsidian" : "text-[#46514f] hover:text-brand-obsidian") : active || isOpen ? "text-brand-white" : "text-[#d3dad8] hover:text-brand-white"
+                  }`;
                   const onEnter = (e: React.PointerEvent) => {
                     if (e.pointerType !== "mouse") return;
                     setHoverBox(boxOf(i));
@@ -409,7 +475,9 @@ export function Header() {
                           aria-controls="mega-panel"
                           aria-label={`${item.label} menu`}
                           onClick={() => onTriggerClick(item.mega!)}
-                          className={`mr-1.5 grid size-6 place-items-center rounded-full transition-[background-color,color] duration-300 xl:mr-2 ${isOpen ? "bg-brand-jade/25 text-brand-white" : "text-brand-silver hover:bg-white/10 hover:text-brand-white"}`}
+                          className={`mr-1.5 grid size-6 place-items-center rounded-full transition-[background-color,color] duration-300 xl:mr-2 ${
+                            isOpen ? "bg-brand-jade/25 text-brand-white" : light ? "text-[#46514f] hover:bg-black/[0.06] hover:text-brand-obsidian" : "text-brand-silver hover:bg-white/10 hover:text-brand-white"
+                          }`}
                         >
                           <ChevronDown aria-hidden strokeWidth={1.75} className={`size-3.5 transition-transform duration-500 ease-out-expo ${isOpen ? "rotate-180" : ""}`} />
                         </button>
@@ -422,7 +490,7 @@ export function Header() {
 
             <div className="flex items-center justify-self-end gap-2">
               <div className="hidden sm:block" onPointerEnter={(e) => e.pointerType === "mouse" && closeSoon()}>
-                <PillButton href={NAV_CTA.href!} size="sm" variant="white" current={pathname === NAV_CTA.href}>
+                <PillButton href={NAV_CTA.href!} size="sm" variant={light ? "dark" : "white"} current={pathname === NAV_CTA.href}>
                   {CTA_LABEL}
                 </PillButton>
               </div>
@@ -463,7 +531,7 @@ export function Header() {
       >
         <div aria-hidden className="pointer-events-none fixed -right-1/3 -top-1/4 aspect-square w-[110%] rounded-full bg-[radial-gradient(closest-side,rgba(0,59,55,0.75),transparent)] blur-2xl" />
         <div aria-hidden className="pointer-events-none fixed -bottom-1/4 -left-1/3 aspect-square w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(112,187,165,0.16),transparent)] blur-2xl" />
-        <div className="relative mx-auto flex min-h-full max-w-[40rem] flex-col px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[6.25rem] sm:px-8">
+        <div className="relative mx-auto flex min-h-full max-w-[40rem] flex-col px-5 pt-[6.25rem] sm:px-8">
           <nav aria-label="Mobile" className="relative flex-1">
             {/* Level 1: the main list. Investments and Services slide over to a simple sub-menu. */}
             <div
@@ -534,8 +602,8 @@ export function Header() {
 
                   <div className="mt-6 space-y-6">
                     {(subView === "investments"
-                      ? SECTOR_GROUPS.map((g) => ({ id: g.id, title: g.filterLabel, href: categoryHref(g.id), links: sectorsOf(g.id).map((s) => ({ href: sectorLink(s.slug), label: s.title })) }))
-                      : SERVICE_GROUPS.map((g) => ({ id: g.id, title: g.title, href: undefined, links: g.services.map((s) => ({ href: serviceDeepLink(s.slug), label: s.title })) }))
+                      ? SECTOR_GROUPS.map((g) => ({ id: g.id, title: g.filterLabel, href: categoryHref(g.id), links: sectorsOf(g.id).map((s) => ({ href: sectorLink(s.slug), label: s.title, image: s.image })) }))
+                      : SERVICE_GROUPS.map((g) => ({ id: g.id, title: g.title, href: undefined, links: g.services.map((s) => ({ href: serviceDeepLink(s.slug), label: s.title, image: undefined })) }))
                     ).map((g, gi) => (
                       <section key={g.id} aria-labelledby={`m-grp-${g.id}`} className="step-rise" style={{ "--rise-delay": `${0.04 + gi * 0.05}s` } as React.CSSProperties}>
                         <h3 id={`m-grp-${g.id}`} className="flex items-baseline gap-2.5 px-1 font-brand-ui text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-brand-white/50">
@@ -548,6 +616,27 @@ export function Header() {
                             g.title
                           )}
                         </h3>
+                        {subView === "investments" ? (
+                          // Sectors as swipeable photo cards (NAV-04).
+                          <ul className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 [&::-webkit-scrollbar]:hidden">
+                            {g.links.map((l) => (
+                              <li key={l.href} className="w-[13.5rem] shrink-0 snap-start">
+                                <Link href={l.href} onClick={closeAll} className="group/card relative block aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-inset ring-white/10">
+                                  {l.image ? (
+                                    <Image src={l.image.src} alt="" fill sizes="216px" quality={70} className="object-cover transition-transform duration-700 ease-out-expo group-hover/card:scale-105" style={{ objectPosition: l.image.position }} />
+                                  ) : null}
+                                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-obsidian via-brand-obsidian/40 to-transparent" />
+                                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 font-brand-ui text-[1rem] leading-snug text-brand-white">
+                                    {l.label}
+                                    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-inset ring-white/20 backdrop-blur-md">
+                                      <ArrowRight strokeWidth={1.6} className="size-3.5" />
+                                    </span>
+                                  </span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
                         <ul className="mt-2 border-t border-white/10">
                           {g.links.map((l) => (
                             <li key={l.href} className="border-b border-white/[0.06]">
@@ -558,6 +647,7 @@ export function Header() {
                             </li>
                           ))}
                         </ul>
+                        )}
                       </section>
                     ))}
                   </div>
@@ -576,11 +666,19 @@ export function Header() {
             </div>
           </nav>
 
-          <div data-menu-item className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
-            <PillButton href={NAV_CTA.href!} variant="white" onClick={closeAll}>
-              {CTA_LABEL}
-            </PillButton>
-            {BRAND.descriptor ? <p className="font-brand-ui text-sm text-brand-silver">{BRAND.descriptor}</p> : null}
+          {/* Thumb zone (NAV-04): private documents, contact and email always within reach at the bottom. */}
+          <div data-menu-item className="sticky bottom-0 -mx-5 mt-10 border-t border-white/10 bg-brand-obsidian/85 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl sm:-mx-8 sm:px-8">
+            <PrivateDocumentsButton variant="jade" className="w-full justify-between" />
+            <div className="mt-3 flex items-center gap-3">
+              <PillButton href={NAV_CTA.href!} variant="white" onClick={closeAll} className="flex-1 justify-between">
+                {CTA_LABEL}
+              </PillButton>
+              {BRAND.contact.email ? (
+                <a href={`mailto:${BRAND.contact.email}`} aria-label={`Email ${BRAND.contact.email}`} className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-emerald/70 ring-1 ring-inset ring-white/10 transition-colors hover:bg-brand-petrol">
+                  <Mail aria-hidden strokeWidth={1.6} className="size-[1.125rem]" />
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

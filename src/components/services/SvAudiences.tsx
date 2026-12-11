@@ -43,6 +43,7 @@ export function SvAudiences() {
             return (
               <li
                 key={a.title}
+                data-nav-sound
                 onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}

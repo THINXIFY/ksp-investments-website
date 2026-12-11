@@ -120,7 +120,7 @@ export function AboutFoundations() {
                 {AREAS.map((x, i) => {
                   const on = i === active;
                   return (
-                    <button
+                    <button data-nav-sound
                       key={x.word}
                       ref={(n) => {
                         tabs.current[i] = n;

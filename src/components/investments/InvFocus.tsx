@@ -85,7 +85,7 @@ export function InvFocus() {
               {FOCUS_AREAS.map((f, i) => {
                 const on = i === active;
                 return (
-                  <button
+                  <button data-nav-sound
                     key={f.title}
                     ref={(n) => {
                       tabs.current[i] = n;

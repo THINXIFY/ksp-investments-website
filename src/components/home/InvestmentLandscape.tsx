@@ -4,9 +4,11 @@ import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { fadeUp, parallax } from "@/lib/animations";
+import { fadeUp, parallax, revealSplitLines } from "@/lib/animations";
 import { useMotion } from "@/hooks/useMotion";
 import { applyScrollFx } from "@/lib/scroll-fx";
+import { ScrollTrigger } from "@/lib/gsap";
+import { jumpTo } from "@/lib/smooth-scroll";
 import { LANDSCAPE, type LandscapeTheme } from "@/data/landscape";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
@@ -78,8 +80,11 @@ const delay = (on: boolean, ms: number) => (on ? { transitionDelay: `${ms}ms` } 
 function DesktopGallery() {
   const [{ active, start }, setState] = useState({ active: 0, start: 0 });
   const headingRefs = useRef<(HTMLHeadingElement | null)[]>([]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const pin = useRef<ScrollTrigger | null>(null);
+  const fromScroll = useRef(0);
 
-  const select = useCallback((i: number, focus = false) => {
+  const select = useCallback((i: number, focus = false, scroll = true) => {
     const next = Math.max(0, Math.min(TOTAL - 1, i));
     setState((s) => {
       // Keep the selection away from the window's edges so the neighbouring themes are always revealed: selecting the
@@ -92,7 +97,42 @@ function DesktopGallery() {
       return { active: next, start: st };
     });
     if (focus) requestAnimationFrame(() => headingRefs.current[next]?.focus({ preventScroll: true }));
+    // While the section is pinned, a click or key moves the scroll to that theme's step so the two never disagree.
+    fromScroll.current = next;
+    const st = pin.current;
+    if (scroll && st && st.isActive) {
+      jumpTo(st.start + ((st.end - st.start) * next) / (TOTAL - 1));
+    }
   }, []);
+
+  // Pinned sequence (desktop, motion allowed): the section holds in place while scrolling steps through the seven
+  // themes, one panel expanding after another. Clicks, arrows and keys keep working and stay in step with the scroll.
+  useMotion(
+    wrap,
+    ({ desktop }) => {
+      const section = wrap.current?.closest("section");
+      if (!desktop || !section) return;
+      const st = ScrollTrigger.create({
+        trigger: wrap.current,
+        start: "center 52%",
+        end: () => `+=${Math.round(window.innerHeight * 0.42 * (TOTAL - 1))}`,
+        pin: section,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const i = Math.round(self.progress * (TOTAL - 1));
+          if (i === fromScroll.current) return;
+          fromScroll.current = i;
+          select(i, false, false);
+        },
+      });
+      pin.current = st;
+      return () => {
+        pin.current = null;
+      };
+    },
+    { eager: true },
+  );
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowRight") {
@@ -107,7 +147,7 @@ function DesktopGallery() {
   const current = LANDSCAPE[active];
 
   return (
-    <div className="hidden lg:block">
+    <div ref={wrap} className="hidden lg:block">
       <div role="region" aria-roledescription="carousel" aria-label="Investment themes" onKeyDown={onKeyDown}>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           {`${current.title}, ${active + 1} of ${TOTAL}`}
@@ -135,7 +175,7 @@ function DesktopGallery() {
 
                 {/* Collapsed face: the whole panel is the control. */}
                 {!isActive ? (
-                  <button
+                  <button data-nav-sound
                     type="button"
                     onClick={() => select(i, true)}
                     aria-controls={contentId}
@@ -197,10 +237,10 @@ function DesktopGallery() {
         <div data-anim data-land-control className="mt-8 flex items-center justify-between gap-6">
           <Position index={active} windowStart={start} />
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => select(active - 1)} disabled={active === 0} aria-label="Previous investment theme" className={arrowBtn}>
+            <button data-nav-sound type="button" onClick={() => select(active - 1)} disabled={active === 0} aria-label="Previous investment theme" className={arrowBtn}>
               <ArrowLeft aria-hidden strokeWidth={1.5} className="size-5" />
             </button>
-            <button type="button" onClick={() => select(active + 1)} disabled={active === TOTAL - 1} aria-label="Next investment theme" className={arrowBtn}>
+            <button data-nav-sound type="button" onClick={() => select(active + 1)} disabled={active === TOTAL - 1} aria-label="Next investment theme" className={arrowBtn}>
               <ArrowRight aria-hidden strokeWidth={1.5} className="size-5" />
             </button>
           </div>
@@ -273,10 +313,10 @@ function MobileCarousel() {
       <div data-anim data-land-control className="mt-6 flex items-center justify-between gap-4">
         <Position index={index} />
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous investment theme" className={arrowBtn}>
+          <button data-nav-sound type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous investment theme" className={arrowBtn}>
             <ArrowLeft aria-hidden strokeWidth={1.5} className="size-5" />
           </button>
-          <button type="button" onClick={() => go(index + 1)} disabled={index === TOTAL - 1} aria-label="Next investment theme" className={arrowBtn}>
+          <button data-nav-sound type="button" onClick={() => go(index + 1)} disabled={index === TOTAL - 1} aria-label="Next investment theme" className={arrowBtn}>
             <ArrowRight aria-hidden strokeWidth={1.5} className="size-5" />
           </button>
         </div>
@@ -292,6 +332,7 @@ export function InvestmentLandscape() {
   useMotion(root, ({ desktop }) => {
     const el = root.current;
     if (!el) return;
+    el.querySelectorAll("[data-lines]").forEach((n) => revealSplitLines(n));
     fadeUp(el.querySelectorAll("[data-land-reveal]"), { trigger: el, start: "top 78%", y: 22, stagger: 0.1 });
     const gallery = el.querySelector("[data-land-gallery]");
     // Staggered entrance: each card rises in turn (only the visible ones take time; hidden ones are already out of view).
@@ -314,7 +355,7 @@ export function InvestmentLandscape() {
             <BrandLabel tone="light" data-anim data-land-reveal>
               Investment Landscape
             </BrandLabel>
-            <h2 id="landscape-heading" data-anim data-land-reveal className="brand-h2 mt-5">
+            <h2 id="landscape-heading" data-anim data-lines className="brand-h2 mt-5">
               Exploring Markets.
               <br />
               <span className="text-brand-silver">Identifying Potential.</span>

@@ -2,6 +2,7 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
 /**
@@ -10,12 +11,12 @@ import { useGSAP } from "@gsap/react";
  * and only on the client.
  */
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
+  gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
   // Mobile browser chrome resizes the viewport while scrolling; don't refresh for it.
   ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
-export { gsap, ScrollTrigger };
+export { gsap, ScrollTrigger, SplitText };
 
 /** Shared timing language so every section moves with the same restraint. */
 export const MOTION = {

@@ -12,6 +12,7 @@ export function HomeCta() {
       primary={{ label: "Get in Touch", href: "/contact" }}
       secondary={{ label: "Explore Our Services", href: "/services" }}
       image={{ src: "/images/contact-cta.jpg", position: "60% 40%" }}
+      cinematic
     />
   );
 }

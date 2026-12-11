@@ -52,7 +52,7 @@ export function HomeApproach() {
             <BrandLabel data-anim data-reveal>
               How We Work
             </BrandLabel>
-            <h2 id="approach-heading" data-anim data-reveal className="brand-h2 mt-5">
+            <h2 id="approach-heading" data-anim data-reveal data-lines className="brand-h2 mt-5">
               From Initial Insight
               <span className="block text-brand-emerald/60">to Informed Action.</span>
             </h2>
@@ -81,7 +81,7 @@ export function HomeApproach() {
               const on = i === active;
               return (
                 <li key={x.n} data-stage className="relative">
-                  <button type="button" aria-pressed={on} onClick={() => setActive(i)} className="group flex w-full items-start gap-5 py-5 text-left sm:gap-7 lg:py-7">
+                  <button data-nav-sound type="button" aria-pressed={on} onClick={() => setActive(i)} className="group flex w-full items-start gap-5 py-5 text-left sm:gap-7 lg:py-7">
                     <span className={`relative z-10 grid size-[3.25rem] shrink-0 place-items-center rounded-full font-brand-ui text-sm tabular-nums transition-[background-color,color,box-shadow] duration-500 sm:size-[4.25rem] sm:text-base ${on ? "bg-brand-obsidian text-brand-jade shadow-[0_0_0_6px_rgba(112,187,165,0.15)]" : "bg-brand-porcelain text-brand-obsidian/65 ring-1 ring-inset ring-brand-obsidian/15 group-hover:text-brand-obsidian"}`}>
                       {x.n}
                     </span>

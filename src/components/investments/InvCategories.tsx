@@ -94,7 +94,7 @@ export function InvCategories() {
                 const on = i === active;
                 const count = INVESTMENT_SECTORS.filter((s) => s.group === x.id).length;
                 return (
-                  <button
+                  <button data-nav-sound
                     key={x.id}
                     ref={(n) => {
                       btns.current[i] = n;

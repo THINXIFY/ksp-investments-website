@@ -73,7 +73,7 @@ export function PartnersJourney() {
               const on = i === active;
               const done = i < active;
               return (
-                <button
+                <button data-nav-sound
                   key={x.title}
                   ref={(n) => {
                     btns.current[i] = n;

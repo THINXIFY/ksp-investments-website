@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
 
@@ -29,6 +30,9 @@ const AUDIENCES = [
   },
 ] as const;
 
+/** Themes for the marquee, taken from the audience panels' own wording. */
+const THEMES = ["Business Owners", "Joint Ventures", "Entrepreneurs & Innovators", "Commercial Relationships", "Strategic Partners", "Corporate Collaboration", "Collaborative Growth"];
+
 /**
  * Section 09: three asymmetric editorial photo panels (with hover reveals, image drift and circular arrow links),
  * then a deep petrol opportunity panel with the section's calls to action.
@@ -36,7 +40,41 @@ const AUDIENCES = [
 export function HomePartnerships() {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(0);
-  useSectionReveal(root);
+  useSectionReveal(root, (el) => {
+    // Infinite marquee: a slow drift that quickens with the scroll speed and eases to a stop under the pointer.
+    const track = el.querySelector("[data-marquee]");
+    const band = track?.parentElement;
+    if (!track || !band) return;
+    const loop = gsap.to(track, { xPercent: -50, duration: 46, ease: "none", repeat: -1 });
+    let hover = false;
+    const settle = (v: number) => gsap.to(loop, { timeScale: v, duration: 0.8, ease: "power2.out", overwrite: true });
+    const st = ScrollTrigger.create({
+      trigger: band,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (self) => (self.isActive ? loop.play() : loop.pause()),
+      onUpdate: (self) => {
+        if (hover) return;
+        const boost = Math.min(4, Math.abs(self.getVelocity()) / 400);
+        gsap.to(loop, { timeScale: 1 + boost, duration: 0.25, overwrite: true, onComplete: () => void (hover || settle(1)) });
+      },
+    });
+    if (!st.isActive) loop.pause();
+    const enter = () => {
+      hover = true;
+      settle(0);
+    };
+    const leave = () => {
+      hover = false;
+      settle(1);
+    };
+    band.addEventListener("pointerenter", enter);
+    band.addEventListener("pointerleave", leave);
+    return () => {
+      band.removeEventListener("pointerenter", enter);
+      band.removeEventListener("pointerleave", leave);
+    };
+  });
 
   const spot = (e: PointerEvent<HTMLLIElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -52,7 +90,7 @@ export function HomePartnerships() {
             <BrandLabel data-anim data-reveal>
               Working Together
             </BrandLabel>
-            <h2 id="partnerships-heading" data-anim data-reveal className="brand-h2 mt-5">
+            <h2 id="partnerships-heading" data-anim data-reveal data-lines className="brand-h2 mt-5">
               Building Relationships.
               <span className="block text-brand-emerald/60">Creating Business Opportunities.</span>
             </h2>
@@ -62,8 +100,24 @@ export function HomePartnerships() {
           </p>
         </div>
 
+        {/* Marquee of partnership themes (decorative; the same words appear in the panels below). */}
+        <div aria-hidden className="relative -mx-5 mt-12 select-none overflow-hidden border-y border-brand-obsidian/10 py-5 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] sm:-mx-8 lg:-mx-12 lg:mt-14">
+          <div data-marquee className="flex w-max will-change-transform">
+            {[0, 1].map((k) => (
+              <div key={k} className="flex shrink-0 items-center">
+                {THEMES.map((t) => (
+                  <span key={t} className="font-brand-ui flex items-center whitespace-nowrap text-[clamp(1.375rem,1rem+1.2vw,2.25rem)] tracking-[-0.03em] text-brand-obsidian/80">
+                    {t}
+                    <span className="mx-7 inline-block size-2 rotate-45 rounded-[2px] bg-brand-jade lg:mx-10" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Audience panels: on desktop an expanding row (the focused panel widens), stacked cards on smaller screens. */}
-        <ul data-fx="rise" className="mt-14 grid gap-4 md:grid-cols-2 lg:mt-16 lg:flex lg:h-[38rem] lg:gap-5" onPointerLeave={() => setOpen(0)}>
+        <ul data-fx="rise" className="mt-10 grid gap-4 md:grid-cols-2 lg:mt-12 lg:flex lg:h-[38rem] lg:gap-5" onPointerLeave={() => setOpen(0)}>
           {AUDIENCES.map((a, i) => {
             const on = i === open;
             return (

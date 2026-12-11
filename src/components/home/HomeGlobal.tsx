@@ -7,6 +7,7 @@ import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
 import { StepEdge } from "@/components/brand/StepEdge";
 import { DotGlobe, type GlobeMode } from "@/components/brand/DotGlobe";
+import { ScrollTrigger } from "@/lib/gsap";
 
 /** Three lenses on the outlook. Descriptive only: no locations, coverage or volumes are implied. */
 const LENSES: { mode: GlobeMode; title: string; text: string }[] = [
@@ -25,6 +26,9 @@ const ARCS: [number, number][][] = [
   [[24, 54], [-5, 25]],
 ];
 
+/** The company's registered country, which the globe turns to face as the section scrolls in. */
+const HOME = { lat: 35.9, lon: 14.4, label: "Malta" };
+
 const INTERVAL_MS = 6000;
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -38,7 +42,24 @@ export function HomeGlobal() {
   const [active, setActive] = useState(0);
   const [hold, setHold] = useState(false);
   const [visible, setVisible] = useState(false);
-  useSectionReveal(root);
+  // Scroll-linked turn: the globe swings round to face Malta while the section scrolls into view (1 = at rest).
+  const turn = useRef(1);
+  useSectionReveal(root, (el) => {
+    const stage = el.querySelector("[data-globe-stage]");
+    turn.current = 0;
+    const st = ScrollTrigger.create({
+      trigger: stage ?? el,
+      start: "top bottom",
+      end: "center 55%",
+      onUpdate: (self) => {
+        turn.current = self.progress;
+      },
+    });
+    turn.current = st.progress;
+    return () => {
+      turn.current = 1;
+    };
+  });
 
   useEffect(() => {
     const el = root.current;
@@ -69,12 +90,12 @@ export function HomeGlobal() {
 
       <div className="relative mx-auto grid max-w-[86rem] gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-12">
         {/* Globe stage. */}
-        <div data-fx="grow" className="relative order-first h-[23rem] sm:h-[30rem] lg:order-last lg:col-span-7 lg:-mr-12 lg:h-[44rem]">
+        <div data-fx="grow" data-globe-stage className="relative order-first h-[23rem] sm:h-[30rem] lg:order-last lg:col-span-7 lg:-mr-12 lg:h-[44rem]">
           <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[94%] w-auto -translate-x-1/2 -translate-y-1/2 text-brand-jade">
             <circle cx="50" cy="50" r="49.5" fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="0.15" strokeDasharray="0.4 1.6" />
             <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeOpacity="0.06" strokeWidth="0.12" />
           </svg>
-          <DotGlobe arcs={ARCS} mode={lens.mode} draggable interactive scale={0.4} cx={0.5} />
+          <DotGlobe arcs={ARCS} mode={lens.mode} focus={HOME} turn={turn} draggable interactive scale={0.4} cx={0.5} />
           <p className="font-brand-ui pointer-events-none absolute right-0 top-0 inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-xs text-brand-silver ring-1 ring-inset ring-white/10 backdrop-blur-md sm:right-6 sm:top-6">
             <MoveHorizontal aria-hidden strokeWidth={1.5} className="size-3.5 text-brand-jade" />
             Drag to Explore
@@ -94,7 +115,7 @@ export function HomeGlobal() {
           <BrandLabel tone="light" data-anim data-reveal>
             Global Outlook
           </BrandLabel>
-          <h2 id="global-heading" data-anim data-reveal className="mt-5 font-brand-ui text-[clamp(2.5rem,1.6rem+2.6vw,3.75rem)] font-normal leading-[0.98] tracking-[-0.05em]">
+          <h2 id="global-heading" data-anim data-reveal data-lines className="mt-5 font-brand-ui text-[clamp(2.5rem,1.6rem+2.6vw,3.75rem)] font-normal leading-[0.98] tracking-[-0.05em]">
             One World.
             <span className="brand-gradient-text block pb-[0.06em]">Many Perspectives.</span>
           </h2>
@@ -118,7 +139,7 @@ export function HomeGlobal() {
             {LENSES.map((l, i) => {
               const on = i === active;
               return (
-                <button
+                <button data-nav-sound
                   key={l.mode}
                   ref={(n) => {
                     tabRefs.current[i] = n;

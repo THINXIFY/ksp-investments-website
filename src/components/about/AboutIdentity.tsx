@@ -65,7 +65,7 @@ export function AboutIdentity() {
                 const Icon = f.icon;
                 return (
                   <li key={f.title}>
-                    <button
+                    <button data-nav-sound
                       type="button"
                       aria-expanded={on}
                       onClick={() => setActive(i)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -8,6 +8,9 @@ import { SERVICE_AREAS } from "@/data/services";
 import { serviceDeepLink } from "@/data/navigation";
 import { HOME_SERVICE_COPY } from "@/data/home-content";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
+import { useMotion } from "@/hooks/useMotion";
+import { ScrollTrigger } from "@/lib/gsap";
+import { jumpTo } from "@/lib/smooth-scroll";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
 
@@ -33,14 +36,54 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function HomeServices() {
   const root = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [active, setActive] = useState(0);
-  const [prev, setPrev] = useState<number | null>(null);
+  const [{ active, prev, dir }, setView] = useState<{ active: number; prev: number | null; dir: number }>({ active: 0, prev: null, dir: 1 });
   const [hold, setHold] = useState(false);
   const [visible, setVisible] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Desktop with motion: the section pins and the scroll steps through the services (no autoplay). */
+  const [stacked, setStacked] = useState(false);
+  const pin = useRef<ScrollTrigger | null>(null);
+  const fromScroll = useRef(0);
+
+  /** Show service `n`, keeping the outgoing photograph briefly for the transition. */
+  const step = useCallback((n: number) => {
+    setView((v) => (v.active === n ? v : { active: n, prev: v.active, dir: n > v.active ? 1 : -1 }));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setView((v) => ({ ...v, prev: null })), 1500);
+  }, []);
 
   useSectionReveal(root);
+
+  useMotion(
+    root,
+    ({ desktop }) => {
+      const section = root.current;
+      if (!desktop || !section) return;
+      setStacked(true);
+      const stage = section.querySelector("[data-svc-stage]");
+      const st = ScrollTrigger.create({
+        trigger: stage ?? section,
+        start: "center 52%",
+        end: () => `+=${Math.round(window.innerHeight * 0.45 * (TOTAL - 1))}`,
+        pin: section,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const i = Math.round(self.progress * (TOTAL - 1));
+          if (i === fromScroll.current) return;
+          fromScroll.current = i;
+          step(i);
+        },
+      });
+      pin.current = st;
+      return () => {
+        pin.current = null;
+        setStacked(false);
+      };
+    },
+    { eager: true },
+  );
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // Autoplay only runs while the showcase is on screen.
@@ -60,15 +103,24 @@ export function HomeServices() {
     rail.scrollTo({ left: card.offsetLeft - 20, behavior: "smooth" });
   }, [active]);
 
-  const paused = hold || !visible;
+  const paused = hold || !visible || stacked;
 
-  const go = (i: number) => {
-    const n = (i + TOTAL) % TOTAL;
+  const go = (i: number, scroll = true) => {
+    // Pinned: the stack does not wrap around, and a click moves the scroll to that service's step.
+    const n = stacked ? Math.max(0, Math.min(TOTAL - 1, i)) : (i + TOTAL) % TOTAL;
+    fromScroll.current = n;
     if (n === active) return;
-    clearTimeout(timer.current);
-    setPrev(active);
-    setActive(n);
-    timer.current = setTimeout(() => setPrev(null), 1500);
+    step(n);
+    const st = pin.current;
+    if (scroll && st && st.isActive) jumpTo(st.start + ((st.end - st.start) * n) / (TOTAL - 1));
+  };
+
+  /** Photograph entrance: the scroll-driven stack on desktop, otherwise the original reveal. */
+  const photoAnim = (on: boolean) => {
+    if (!stacked) return on ? "z-10 animate-[hero-art-in_1.4s_cubic-bezier(0.16,1,0.3,1)_both] motion-reduce:animate-none" : "z-0";
+    const ease = "_1s_cubic-bezier(0.16,1,0.3,1)_both]";
+    if (dir > 0) return on ? `z-10 animate-[svc-stack-in${ease}` : `z-0 animate-[svc-stack-recede${ease}`;
+    return on ? `z-0 animate-[svc-stack-emerge${ease}` : `z-10 animate-[svc-stack-out${ease}`;
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -90,7 +142,7 @@ export function HomeServices() {
             <BrandLabel data-anim data-reveal>
               What We Do
             </BrandLabel>
-            <h2 id="expertise-heading" data-anim data-reveal className="brand-h2 mt-5">
+            <h2 id="expertise-heading" data-anim data-reveal data-lines className="brand-h2 mt-5">
               Business Expertise.
               <span className="block text-brand-emerald/60">Beyond Capital.</span>
             </h2>
@@ -113,6 +165,7 @@ export function HomeServices() {
         <div
           data-anim
           data-reveal
+          data-svc-stage
           className="mt-14 lg:mt-16"
           onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
           onPointerLeave={() => setHold(false)}
@@ -129,7 +182,7 @@ export function HomeServices() {
                 if (!on && i !== prev) return null;
                 const p = PHOTOS[x.slug];
                 return (
-                  <div key={x.slug} className={`absolute inset-0 ${on ? "z-10 animate-[hero-art-in_1.4s_cubic-bezier(0.16,1,0.3,1)_both] motion-reduce:animate-none" : "z-0"}`}>
+                  <div key={x.slug} className={`absolute inset-0 overflow-hidden rounded-[2rem] ${photoAnim(on)}`}>
                     <Image src={p.src} alt={on ? p.alt : ""} fill sizes="(min-width: 1024px) 55vw, 100vw" quality={80} className="object-cover saturate-[0.92]" style={{ objectPosition: p.position }} />
                   </div>
                 );
@@ -165,10 +218,10 @@ export function HomeServices() {
                   <ArrowUpRight aria-hidden strokeWidth={1.6} className="size-4 transition-transform duration-300 group-hover/x:rotate-45" />
                 </Link>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => go(active - 1)} aria-label="Previous service" className="grid size-11 place-items-center rounded-full ring-1 ring-inset ring-brand-obsidian/15 transition-colors duration-300 hover:bg-brand-obsidian hover:text-brand-white">
+                  <button data-nav-sound type="button" onClick={() => go(active - 1)} aria-label="Previous service" className="grid size-11 place-items-center rounded-full ring-1 ring-inset ring-brand-obsidian/15 transition-colors duration-300 hover:bg-brand-obsidian hover:text-brand-white">
                     <ArrowLeft aria-hidden strokeWidth={1.5} className="size-[1.125rem]" />
                   </button>
-                  <button type="button" onClick={() => go(active + 1)} aria-label="Next service" className="grid size-11 place-items-center rounded-full bg-brand-obsidian text-brand-white transition-colors duration-300 hover:bg-brand-forest">
+                  <button data-nav-sound type="button" onClick={() => go(active + 1)} aria-label="Next service" className="grid size-11 place-items-center rounded-full bg-brand-obsidian text-brand-white transition-colors duration-300 hover:bg-brand-forest">
                     <ArrowRight aria-hidden strokeWidth={1.5} className="size-[1.125rem]" />
                   </button>
                 </div>
@@ -186,7 +239,7 @@ export function HomeServices() {
             {FEATURED.map((x, i) => {
               const on = i === active;
               return (
-                <button
+                <button data-nav-sound
                   key={x.slug}
                   ref={(n) => {
                     tabRefs.current[i] = n;
@@ -205,7 +258,7 @@ export function HomeServices() {
                   </span>
                   <span className={`mt-4 font-brand-ui text-[0.9375rem] leading-snug tracking-[-0.015em] transition-colors duration-300 ${on ? "" : "text-brand-obsidian/70 group-hover:text-brand-obsidian"}`}>{x.title}</span>
                   <span aria-hidden className={`absolute inset-x-4 bottom-0 h-[2px] overflow-hidden rounded-full ${on ? "bg-white/10" : "bg-transparent"}`}>
-                    {on ? (
+                    {on && !stacked ? (
                       <span
                         className="hero-progress-fill absolute inset-0 bg-brand-jade"
                         style={{ "--hero-duration": `${INTERVAL_MS}ms`, animationPlayState: paused ? "paused" : "running" } as CSSProperties}
