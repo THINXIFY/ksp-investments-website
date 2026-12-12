@@ -22,12 +22,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Private document delivery: the runtime OTP store, and the PDFs themselves. Authorised KSP documents are placed on the
-# server (DOCUMENTS_DIR, see deploy/) and are never committed; only the folder README is tracked.
+# Private document delivery: the runtime OTP store is never committed. The authorised KSP PDFs in
+# private/ksp-documents are tracked at the owner's request (the repository is public, so they are publicly readable).
+# Every other private/ folder (e.g. the inherited private/documents) stays untracked.
 .data
 private/**/*
 !private/*/
 !private/*/README.md
+!private/ksp-documents/*.pdf
 
 # Temporary files
 *.tmp
