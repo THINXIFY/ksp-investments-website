@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { PAGES } from "@/data/seo";
 import { pageMetadata, pageSchema } from "@/lib/seo";
 import { PartnersHero } from "@/components/partnerships/PartnersHero";
+import { PartnersLogos } from "@/components/partnerships/PartnersLogos";
 import { PartnersPhilosophy } from "@/components/partnerships/PartnersPhilosophy";
 import { PartnersOpportunities } from "@/components/partnerships/PartnersOpportunities";
 import { PartnersValue } from "@/components/partnerships/PartnersValue";
@@ -17,6 +18,7 @@ export default function PartnershipsPage() {
       <JsonLd data={pageSchema(PAGES.partnerships)} />
       <main id="main">
         <PartnersHero />
+        <PartnersLogos />
         <PartnersPhilosophy />
         <PartnersOpportunities />
         <PartnersValue />

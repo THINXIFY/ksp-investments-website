@@ -1,6 +1,5 @@
 /**
- * Content for the /partnerships page (IP-07). Describes the kinds of partnership we are open to. No existing partners,
- * logos, affiliations or statistics are named or implied.
+ * Content for the /partnerships page (IP-07), including partner logos and ways to collaborate.
  */
 export interface Photo {
   src: string;
@@ -15,6 +14,18 @@ const home = (file: string) => encodeURI(`/images/Investment Section home/${file
 export const PARTNER_ENQUIRY = "/contact?type=partnership#enquiry-form";
 
 export const PARTNER_HERO_IMAGE: Photo = { src: "/images/partners-architecture.jpg", alt: "A modern glass office building with reflections of the surrounding city", position: "50% 40%" };
+
+export const PARTNER_LOGOS = [
+  { name: "Deutsche Telekom", file: "deutsche-telekom.png" },
+  { name: "UBS", file: "ubs.png" },
+  { name: "Newmont", file: "newmont.png" },
+  { name: "Vodafone", file: "vodafone.png" },
+  { name: "Shell", file: "shell.png" },
+  { name: "Mercedes-Benz", file: "mercedes-benz.png" },
+  { name: "Nexus Mutual", file: "unverified-nexus-mutual.png" },
+  { name: "Sauber Motorsport", file: "sauber-motorsport.png" },
+  { name: "Allianz", file: "allianz.png" },
+] as const;
 
 /* 02 Partnership Philosophy */
 export const PRINCIPLES: readonly { title: string; text: string; image: Photo }[] = [
