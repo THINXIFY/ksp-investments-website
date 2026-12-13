@@ -13,7 +13,7 @@ import {
 } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Building2, Mail, Pause, Play, ShieldCheck } from "lucide-react";
-import { BRAND, REGISTRATION_LINE } from "@/config/brand";
+import { BRAND, LOGO, REGISTRATION_LINE } from "@/config/brand";
 import {
   HERO_INTERVAL_MS,
   HERO_SLIDES_V2,
@@ -24,7 +24,7 @@ import { PillButton } from "@/components/brand/PillButton";
 import { StepEdge } from "@/components/brand/StepEdge";
 import { HeroAmbient } from "@/components/home/HeroAmbient";
 import { useMotion } from "@/hooks/useMotion";
-import { applyScrollFx } from "@/lib/scroll-fx";
+import { gsap } from "@/lib/gsap";
 
 type TextState = "active" | "leaving" | "idle";
 
@@ -66,11 +66,14 @@ function SlideCopy({
       // The space sits outside the inline-block, otherwise it collapses and the words run together.
       return (
         <Fragment key={i}>
-          <span
-            className={`inline-block ${r.className} ${gradient ? "brand-gradient-text pb-[0.08em]" : ""}`}
-            style={r.style}
-          >
-            {word}
+          <span className={`inline-block ${r.className}`} style={r.style}>
+            {/* Inner span: scrubbed by scroll (the words break apart as the hero leaves), separate from the CSS entrance. */}
+            <span
+              data-hero-word
+              className={`inline-block ${gradient ? "brand-gradient-text pb-[0.08em]" : ""}`}
+            >
+              {word}
+            </span>
           </span>
           {i < all.length - 1 ? " " : null}
         </Fragment>
@@ -125,6 +128,52 @@ function SlideCopy({
   );
 }
 
+/** Opening curtain over the photo frame (first load only): a jade line draws across, then the frame opens. */
+function HeroCurtain() {
+  return (
+    <div aria-hidden className="hero-curtain pointer-events-none absolute inset-0 z-50 overflow-hidden rounded-[2rem]">
+      <div className="hero-curtain-top absolute inset-x-0 top-0 h-1/2 bg-brand-obsidian" />
+      <div className="hero-curtain-bottom absolute inset-x-0 bottom-0 h-1/2 bg-brand-obsidian" />
+      <div className="hero-curtain-line absolute inset-x-0 top-1/2 h-px origin-left -translate-y-1/2 bg-brand-jade shadow-[0_0_14px_2px_rgba(112,187,165,0.55)]" />
+    </div>
+  );
+}
+
+/** The KSP letters from the official logo (left 41% of the file) as a faint watermark behind the headline. */
+const MARK_W = 620;
+function HeroMark() {
+  return (
+    <div
+      aria-hidden
+      className="hero-mark pointer-events-none absolute -left-[4%] top-1/2 -z-10 hidden w-[min(40rem,92%)] -translate-y-[58%] md:block"
+    >
+      <div className="relative" style={{ aspectRatio: `${MARK_W} / ${LOGO.dark.height}` }}>
+        <div className="hero-mark-letters absolute inset-0 overflow-hidden">
+          <Image
+            src={LOGO.dark.src}
+            alt=""
+            width={LOGO.dark.width}
+            height={LOGO.dark.height}
+            sizes="(min-width: 1024px) 1600px, 1200px"
+            className="absolute left-0 top-0 h-full w-auto max-w-none"
+          />
+        </div>
+        <svg viewBox={`0 0 ${MARK_W} ${LOGO.dark.height}`} className="hero-mark-arc absolute inset-0 size-full overflow-visible">
+          <path
+            d="M4 214 C 70 150, 170 104, 262 104 C 320 104, 370 128, 402 154"
+            pathLength={1}
+            fill="none"
+            stroke="#70bba5"
+            strokeWidth={10}
+            strokeLinecap="round"
+            strokeDasharray="1 1"
+          />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Section 01: three-slide hero. Copy on the left, a framed, art-directed window on the right that tilts and layers
  * gently with the pointer. Artwork is procedural for now; a slide's `image` (once supplied) is shown in the frame.
@@ -139,11 +188,50 @@ export function HomeHero() {
   const [focusIn, setFocusIn] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [offscreen, setOffscreen] = useState(false);
+  // Speed: only the first slide's photographs load with the page; the others follow once it has loaded and is idle.
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    const go = () => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      idle = w.requestIdleCallback ? w.requestIdleCallback(() => setWarm(true), { timeout: 2500 }) : window.setTimeout(() => setWarm(true), 1200);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener("load", go);
+      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    };
+  }, []);
 
   const root = useRef<HTMLElement>(null);
   // Scroll: the content layer drifts up and fades as the hero scrolls away.
+  // Layered depth: each layer leaves at its own speed, the headline words drift apart, and the content fades.
   useMotion(root, ({ desktop }) => {
-    if (root.current) applyScrollFx(root.current, desktop);
+    const el = root.current;
+    if (!el) return;
+    const st = (end = "bottom top") => ({ trigger: el, start: "top top", end, scrub: 0.6, invalidateOnRefresh: true });
+    const k = desktop ? 1 : 0.5;
+    el.querySelectorAll<HTMLElement>("[data-hero-layer]").forEach((n) => {
+      const speed = Number(n.dataset.heroLayer) || 0;
+      gsap.to(n, { y: () => speed * k * el.offsetHeight, ease: "none", scrollTrigger: st() });
+    });
+    const content = el.querySelector("[data-hero-content]");
+    if (content) gsap.to(content, { opacity: 0.25, ease: "none", scrollTrigger: st() });
+    el.querySelectorAll("h2").forEach((h) => {
+      const words = h.querySelectorAll<HTMLElement>("[data-hero-word]");
+      gsap.to(words, {
+        y: (i) => -(desktop ? 70 : 34) - (i % 3) * (desktop ? 26 : 12),
+        rotate: (i) => (i % 2 ? 4 : -3),
+        opacity: 0,
+        filter: "blur(6px)",
+        ease: "none",
+        stagger: 0.08,
+        scrollTrigger: st(desktop ? "65% top" : "75% top"),
+      });
+    });
   });
   const frame = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -337,6 +425,7 @@ export function HomeHero() {
       {/* Slide photographs, full bleed at 10% opacity, cross-fading with the slides. */}
       <div
         aria-hidden
+        data-hero-layer="0.22"
         className="pointer-events-none absolute inset-0 -z-20 overflow-hidden [mask-image:linear-gradient(180deg,#000_78%,transparent)]"
       >
         {HERO_SLIDES_V2.map((s, i) => {
@@ -353,7 +442,7 @@ export function HomeHero() {
                 key={run}
                 className={`absolute -inset-[4%] ${on || leaving ? "hero-backdrop-drift" : ""}`}
               >
-                <Image
+                {on || leaving || warm ? <Image
                   src={s.backdrop.src}
                   alt=""
                   fill
@@ -362,7 +451,7 @@ export function HomeHero() {
                   quality={70}
                   className="object-cover"
                   style={{ objectPosition: s.backdrop.position }}
-                />
+                /> : null}
               </div>
             </div>
           );
@@ -378,9 +467,10 @@ export function HomeHero() {
         style={{ background: "radial-gradient(36rem circle at var(--gx, 60%) var(--gy, 40%), rgba(112,187,165,0.11), rgba(112,187,165,0.035) 42%, transparent 70%)" }}
       />
 
-      <div data-fx="exit" className="relative mx-auto max-w-[86rem] px-5 pb-16 pt-[6.75rem] sm:px-8 sm:pb-20 sm:pt-[7.5rem] lg:px-12 lg:pb-[5.5rem] lg:pt-[8rem]">
+      <div data-hero-content className="relative mx-auto max-w-[86rem] px-5 pb-16 pt-[6.75rem] sm:px-8 sm:pb-20 sm:pt-[7.5rem] lg:px-12 lg:pb-[5.5rem] lg:pt-[8rem]">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="grid lg:col-span-7">
+          <div data-hero-layer="-0.1" className="relative grid lg:col-span-7">
+            <HeroMark />
             {HERO_SLIDES_V2.map((s, i) => (
               <SlideCopy
                 key={s.id}
@@ -397,6 +487,7 @@ export function HomeHero() {
             className={`lg:col-span-5 ${intro ? "brand-enter" : ""}`}
             style={{ "--enter-delay": "0.2s" } as CSSProperties}
           >
+            <div data-hero-layer="-0.24">
             <div
               ref={frame}
               className="relative h-[16.5rem] transition-transform duration-300 ease-out [transform-style:preserve-3d] xs:h-[20rem] sm:h-[25rem] lg:h-[28.5rem] xl:h-[29.5rem]"
@@ -431,7 +522,7 @@ export function HomeHero() {
                           key={run}
                           className={`absolute inset-0 ${isActive || isPrev ? "hero-frame-zoom" : ""}`}
                         >
-                          <Image
+                          {isActive || isPrev || warm ? <Image
                             src={s.image.src}
                             alt={isActive ? s.image.alt : ""}
                             fill
@@ -440,7 +531,7 @@ export function HomeHero() {
                             quality={82}
                             className="object-cover"
                             style={{ objectPosition: s.image.position }}
-                          />
+                          /> : null}
                         </div>
                       </div>
                       {/* Light emerald-tinted shade (about 30%) that keeps natural colour. */}
@@ -488,13 +579,15 @@ export function HomeHero() {
                   }}
                 />
               </div>
+              {intro ? <HeroCurtain /> : null}
+            </div>
             </div>
           </div>
         </div>
 
         {/* Controls: minimalist progress lines, counter, previous / next and pause. */}
-        <div className="mt-10 flex items-center gap-5 sm:mt-12 lg:gap-10">
-          <ol className="grid flex-1 grid-cols-3 gap-2 sm:gap-5">
+        <div data-hero-layer="-0.05" className="mt-10 flex items-center gap-5 sm:mt-12 lg:gap-10">
+          <ol className="brand-enter grid flex-1 grid-cols-3 gap-2 sm:gap-5" style={{ "--enter-delay": "1s" } as CSSProperties}>
             {HERO_SLIDES_V2.map((s, i) => {
               const active = i === index;
               return (
@@ -540,7 +633,7 @@ export function HomeHero() {
               );
             })}
           </ol>
-          <div className="flex items-center gap-2">
+          <div className="brand-enter flex items-center gap-2" style={{ "--enter-delay": "1.1s" } as CSSProperties}>
             <button data-nav-sound
               type="button"
               onClick={previous}
@@ -584,17 +677,17 @@ export function HomeHero() {
         </div>
 
         {/* Verified company details (HERO-07): confirmed facts only, from src/config/brand.ts. */}
-        <ul className="font-brand-ui mt-5 flex flex-wrap items-center gap-x-7 gap-y-2.5 text-[0.8125rem] text-brand-silver lg:mt-4">
-          <li className="flex items-center gap-2">
+        <ul data-hero-layer="-0.02" className="font-brand-ui mt-5 flex flex-wrap items-center gap-x-7 gap-y-2.5 text-[0.8125rem] text-brand-silver lg:mt-4">
+          <li className="brand-enter flex items-center gap-2" style={{ "--enter-delay": "1.2s" } as CSSProperties}>
             <Building2 aria-hidden strokeWidth={1.5} className="size-4 text-brand-jade" />
             {BRAND.legalName}
           </li>
-          <li className="flex items-center gap-2">
+          <li className="brand-enter flex items-center gap-2" style={{ "--enter-delay": "1.3s" } as CSSProperties}>
             <ShieldCheck aria-hidden strokeWidth={1.5} className="size-4 text-brand-jade" />
             {REGISTRATION_LINE}
           </li>
           {BRAND.contact.email ? (
-            <li>
+            <li className="brand-enter" style={{ "--enter-delay": "1.4s" } as CSSProperties}>
               <a href={`mailto:${BRAND.contact.email}`} className="flex items-center gap-2 transition-colors duration-300 hover:text-brand-white">
                 <Mail aria-hidden strokeWidth={1.5} className="size-4 text-brand-jade" />
                 {BRAND.contact.email}

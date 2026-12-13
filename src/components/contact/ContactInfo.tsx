@@ -1,5 +1,6 @@
 "use client";
 
+import { CertificateButton } from "@/components/brand/CertificateButton";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Building2, FileLock2, Check, Copy, Globe, Handshake, Hash, Landmark, Mail, MapPin, MessageSquare, type LucideIcon } from "lucide-react";
@@ -62,7 +63,7 @@ export function ContactInfo() {
           <div data-fx="clip" className="relative h-[18rem] overflow-hidden rounded-[2rem] bg-brand-obsidian sm:h-[24rem] lg:h-[36rem]">
             <div data-parallax className="absolute inset-x-0 -top-[8%] h-[116%]">
               {/* The source carries its own rounded frame and badge at the top: a slight zoom and a low focal point keep both out of view. */}
-              <Image src={encodeURI("/images/Valletta Golden Hour Waterfront.png")} alt="Valletta's waterfront and skyline at golden hour" fill sizes="(min-width: 1024px) 55vw, 100vw" quality={82} className="scale-[1.08] object-cover object-[50%_82%]" />
+              <Image src={encodeURI("/images/Valletta Golden Hour Waterfront.jpg")} alt="Valletta's waterfront and skyline at golden hour" fill sizes="(min-width: 1024px) 55vw, 100vw" quality={82} className="scale-[1.08] object-cover object-[50%_82%]" />
             </div>
             <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(8,24,22,0.55))]" />
             <div className="on-dark absolute left-5 top-5 flex items-center gap-3 rounded-full bg-[rgba(16,16,16,0.5)] py-2 pl-2 pr-5 text-brand-white ring-1 ring-inset ring-white/15 backdrop-blur-md sm:left-7 sm:top-7">
@@ -137,6 +138,8 @@ export function ContactInfo() {
                 </div>
               ) : null}
             </div>
+
+            <CertificateButton tone="dark" className="mt-6" />
 
             <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-white/[0.05] p-4 ring-1 ring-inset ring-brand-jade/20 sm:flex-row sm:items-center sm:justify-between sm:p-5">
               <div className="flex items-center gap-3.5">

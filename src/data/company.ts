@@ -19,6 +19,11 @@ export const COMPANY = {
   registry: { name: "Malta Business Registry", url: "https://mbr.mt" },
   /** Public company record (independent extract of Malta Business Registry data). */
   recordUrl: "https://maltacompanysearch.com/company/ksp-investments-europe-limited-c-96886",
+  /**
+   * Registration certificate button (Contact, Impressum, About). `href` stays null until the official certificate
+   * issued by the Malta Business Registry is supplied; while null the button is shown as "coming soon" and links nowhere.
+   */
+  certificate: { label: "Registration Certificate", href: null as string | null },
   website: BRAND.domain,
   url: BRAND.url,
   email: BRAND.contact.email,

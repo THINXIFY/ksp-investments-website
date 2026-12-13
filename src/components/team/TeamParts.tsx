@@ -3,13 +3,13 @@ import type { TeamMember } from "@/data/team";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Visible marker on development profiles so stand-ins are never mistaken for real people. */
-export function PlaceholderBadge({ member, className = "" }: { member: TeamMember; className?: string }) {
+/** Visible marker on profiles whose appointment and email address are not yet confirmed. */
+export function PendingBadge({ member, className = "" }: { member: TeamMember; className?: string }) {
   if (member.status === "approved") return null;
   return (
     <span className={`font-brand-ui inline-flex items-center gap-1.5 rounded-full bg-brand-white/95 px-2.5 py-1 text-[0.6875rem] uppercase tracking-[0.12em] text-brand-emerald ring-1 ring-brand-obsidian/10 ${className}`}>
       <span aria-hidden className="size-1.5 rounded-full bg-brand-jade" />
-      Placeholder profile
+      Pending approval
     </span>
   );
 }

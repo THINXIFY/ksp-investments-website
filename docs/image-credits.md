@@ -40,7 +40,7 @@ responsible for holding the rights to use them.
 | Artificial Intelligence sector card (homepage "Where We Focus", Investments directory) | `public/images/ai-img.jpg` |
 | Automotive & Mobility sector card (homepage "Where We Focus", Investments directory) | `public/images/automotive-img.jpg` |
 | Real Estate & Property sector card (homepage "Where We Focus", Investments directory) | `public/images/real-estate-malta-img.jpg`: despite the file name, the photo appears to show the Ala Wai marina, Honolulu; do not describe it as Malta |
-| Homepage About section | `public/images/home-about-img.png`: supplied by the previous owner of this codebase; confirm KSP Investments may use it, or replace it, before launch |
+| Homepage About section | `public/images/home-about-img.jpg`: supplied by the previous owner of this codebase; confirm KSP Investments may use it, or replace it, before launch |
 | KSP Investments logos and favicon (official brand assets) | optimised files in `public/brand/`, `public/icons/`, `src/app/` (original source files are kept outside the repository; removed from it in December 2026, still in Git history) |
 
 The remaining photographs in `public/images/` (sector, service and section imagery) were in the project before these

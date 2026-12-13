@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 import { PillButton } from "@/components/brand/PillButton";
+import { CertificateButton } from "@/components/brand/CertificateButton";
 
 const AREAS = [
   { title: "Corporate Structure", text: "A limited company registered in Malta, with a defined framework for managing its business interests." },
@@ -56,6 +57,7 @@ export function AboutGovernance() {
               <PillButton href="/contact?type=corporate" variant="outline-dark">
                 Request Documents
               </PillButton>
+              <CertificateButton />
             </div>
           </div>
           <div data-fx="wipe" className="relative h-[18rem] overflow-hidden rounded-[2rem] sm:h-[24rem] lg:col-span-6 lg:h-[28rem]">

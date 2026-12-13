@@ -15,7 +15,7 @@ const slider = (file: string) => encodeURI(`/images/slider/${file}`);
 
 /* 01 Hero */
 export const INV_HERO_IMAGE: Photo = {
-  src: slider("Cinematic Teal Cityscape at Dusk-3 (1).png"),
+  src: slider("Cinematic Teal Cityscape at Dusk-3 (1).jpg"),
   alt: "A waterfront financial district and glass towers at dusk",
   position: "62% 50%",
 };
@@ -45,25 +45,25 @@ export const CATEGORIES: readonly { id: SectorGroupId; title: string; text: stri
     id: "real-assets",
     title: "Real Assets & Infrastructure",
     text: "Physical assets, energy, logistics and maritime businesses.",
-    image: { src: home("Dusk Reflections in the Corporate Plaza-1.png"), alt: "Glass office towers and a landscaped plaza at dusk", position: "65% 50%" },
+    image: { src: home("Dusk Reflections in the Corporate Plaza-1.jpg"), alt: "Glass office towers and a landscaped plaza at dusk", position: "65% 50%" },
   },
   {
     id: "technology",
     title: "Technology & Digital Innovation",
     text: "Digital businesses, intelligent systems and emerging technologies.",
-    image: { src: home("Cinematic Server Room Corridor-2.png"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
+    image: { src: home("Cinematic Server Room Corridor-2.jpg"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
   },
   {
     id: "industry",
     title: "Industry & Commercial Markets",
     text: "Productive industries, consumer businesses and commercial services.",
-    image: { src: home("Automated Factory Robotic Assembly Line-5.png"), alt: "Robotic arms on an automated assembly line", position: "45% 50%" },
+    image: { src: home("Automated Factory Robotic Assembly Line-5.jpg"), alt: "Robotic arms on an automated assembly line", position: "45% 50%" },
   },
   {
     id: "health",
     title: "Health & Sustainable Development",
     text: "Healthcare, agriculture and environmental solutions.",
-    image: { src: home("Modern Laboratory Research Scene-3.png"), alt: "Researchers working in a modern laboratory", position: "55% 50%" },
+    image: { src: home("Modern Laboratory Research Scene-3.jpg"), alt: "Researchers working in a modern laboratory", position: "55% 50%" },
   },
 ];
 

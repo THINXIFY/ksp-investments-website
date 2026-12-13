@@ -5,8 +5,8 @@ import Image from "next/image";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
 import { BrandLabel } from "@/components/brand/BrandLabel";
 
-const MALTA_VIEW = encodeURI("/images/slider/Executive Desk Overlooking Malta Harbor-2.png");
-const VALLETTA = encodeURI("/images/Valletta Golden Hour Waterfront (1).png");
+const MALTA_VIEW = encodeURI("/images/slider/Executive Desk Overlooking Malta Harbor-2.jpg");
+const VALLETTA = encodeURI("/images/Valletta Golden Hour Waterfront (1).jpg");
 
 /** Three foundations. Descriptive only: no dates, figures or registration details. */
 const AREAS = [

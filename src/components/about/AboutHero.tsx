@@ -13,7 +13,7 @@ export function AboutHero() {
         { k: "Investment", v: "Business Focus" },
         { k: "International", v: "Market Outlook" },
       ]}
-      image={{ src: encodeURI("/images/slider/Mediterranean Harbor Boardroom View-1.png"), alt: "The Valletta skyline seen across the harbour from a boardroom", position: "60% 38%" }}
+      image={{ src: encodeURI("/images/slider/Mediterranean Harbor Boardroom View-1.jpg"), alt: "The Valletta skyline seen across the harbour from a boardroom", position: "60% 38%" }}
       tag={{ label: "Valletta, Malta", meta: "35.9° N · 14.5° E" }}
       exitMotion
     />

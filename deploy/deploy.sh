@@ -18,7 +18,7 @@
 #   repo/        git clone used only as a source (never edited, never hard-reset; the wrapper fast-forwards it)
 #   releases/    one folder per deployment: <timestamp>-<short-commit>
 #   current      symlink to the live release (switched atomically)
-#   shared/      persistent across deployments: .env.local (secrets), data/ (OTP store), documents/ (authorised PDFs), logs/
+#   shared/      persistent across deployments: .env.local (secrets), data/ (OTP store), documents/ (authorised PDFs), logs/, cache/images/ (optimised images)
 #
 # Flags:  --force   redeploy even if the branch head is already deployed
 #         --status  show the deployed commit, releases and PM2 state, then exit
@@ -123,6 +123,10 @@ mkdir -p "$NEW"
 git -C "$REPO" archive --format=tar "$COMMIT" | tar -x -C "$NEW"
 echo "$COMMIT" > "$NEW/.release-commit"
 ln -s "$SHARED/.env.local" "$NEW/.env.local"
+# Optimised images survive deployments: without this every release starts with an empty cache and the first visitors
+# wait while each photo is resized and re-encoded again.
+mkdir -p "$SHARED/cache/images" "$NEW/.next/cache"
+ln -s "$SHARED/cache/images" "$NEW/.next/cache/images"
 
 log "installing dependencies (npm ci)"
 ( cd "$NEW" && npm ci --no-audit --no-fund )

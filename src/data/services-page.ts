@@ -17,7 +17,7 @@ export const enquiryHref = (type: EnquiryId) => `/contact?type=${type}#enquiry-f
 
 /* 01 Hero */
 export const SV_HERO_IMAGE: Photo = {
-  src: slider("Modern Office Complex at Golden Hour-2.png"),
+  src: slider("Modern Office Complex at Golden Hour-2.jpg"),
   alt: "A modern office building and landscaped forecourt at golden hour",
   position: "68% 50%",
 };
@@ -32,7 +32,7 @@ export const EXPERTISE: readonly { title: string; text: string; image: Photo }[]
   {
     title: "Strategy",
     text: "Corporate direction, growth priorities and market positioning, considered together rather than in isolation.",
-    image: { src: slider("Waterfront Strategy Meeting in Valletta-3.png"), alt: "Colleagues in discussion around a boardroom table overlooking Valletta", position: "55% 45%" },
+    image: { src: slider("Waterfront Strategy Meeting in Valletta-3.jpg"), alt: "Colleagues in discussion around a boardroom table overlooking Valletta", position: "55% 45%" },
   },
   {
     title: "Intelligence",
@@ -84,7 +84,7 @@ export const CHALLENGES: readonly { title: string; text: string; services: reado
     title: "Exploring Investment Opportunities",
     text: "Understanding whether an opportunity fits, how it could be structured and which risks deserve closer attention.",
     services: ["investment-capital-strategy", "research-risk-valuation", "real-estate-strategy"],
-    image: { src: home("Dusk Reflections in the Corporate Plaza-1.png"), alt: "Glass office towers and a landscaped plaza at dusk", position: "65% 50%" },
+    image: { src: home("Dusk Reflections in the Corporate Plaza-1.jpg"), alt: "Glass office towers and a landscaped plaza at dusk", position: "65% 50%" },
   },
   {
     title: "Expanding Into New Markets",
@@ -102,7 +102,7 @@ export const CHALLENGES: readonly { title: string; text: string; services: reado
     title: "Building Future-Ready Businesses",
     text: "Developing ventures and adopting technology in ways that strengthen long-term relevance.",
     services: ["venture-strategy", "technology-advisory"],
-    image: { src: home("Cinematic Server Room Corridor-2.png"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
+    image: { src: home("Cinematic Server Room Corridor-2.jpg"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
   },
 ];
 
@@ -124,7 +124,7 @@ export const AUDIENCES: readonly { title: string; text: string; cta: { label: st
     title: "Investors & Strategic Partners",
     text: "Investors and organisations interested in shared opportunities, co-investment or long-term collaboration.",
     cta: { label: "Explore Partnerships", href: "/partnerships" },
-    image: { src: slider("Executive Desk Overlooking Malta Harbor-2.png"), alt: "An executive desk overlooking the Valletta harbour", position: "60% 40%" },
+    image: { src: slider("Executive Desk Overlooking Malta Harbor-2.jpg"), alt: "An executive desk overlooking the Valletta harbour", position: "60% 40%" },
   },
 ];
 
@@ -133,5 +133,5 @@ export const SV_STAGES: readonly { title: string; text: string; image: Photo }[]
   { title: "Understand", text: "Clarify business objectives, priorities and commercial context.", image: { src: "/images/svc-ma.jpg", alt: "Three colleagues discussing documents at a meeting table", position: "50% 45%" } },
   { title: "Evaluate", text: "Explore relevant opportunities, challenges and market considerations.", image: { src: "/images/ab-analysis.jpg", alt: "Hands reviewing printed analysis on a desk", position: "50% 45%" } },
   { title: "Develop", text: "Identify strategic options and establish a considered direction.", image: { src: "/images/svc-corporate.jpg", alt: "A team working around a meeting table, seen from above", position: "50% 50%" } },
-  { title: "Advance", text: "Define practical next steps and potential collaboration.", image: { src: slider("Sunrise Over the Modern Skyline-1.png"), alt: "A glass tower and city skyline at sunrise", position: "70% 55%" } },
+  { title: "Advance", text: "Define practical next steps and potential collaboration.", image: { src: slider("Sunrise Over the Modern Skyline-1.jpg"), alt: "A glass tower and city skyline at sunrise", position: "70% 55%" } },
 ];

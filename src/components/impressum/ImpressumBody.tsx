@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import { CertificateButton } from "@/components/brand/CertificateButton";
 import { ArrowUpRight, Briefcase, Building2, CalendarDays, FileText, Globe, Hash, Landmark, Mail, MapPin, MessageSquare, Scale, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useSectionReveal } from "@/hooks/useSectionReveal";
 import { BrandLogo } from "@/components/brand/BrandWordmark";
@@ -188,6 +189,7 @@ export function ImpressumBody() {
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 ))}
+                <CertificateButton />
               </div>
             </div>
           </section>

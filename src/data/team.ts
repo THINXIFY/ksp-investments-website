@@ -2,23 +2,22 @@
  * Team profiles for /team. The page reads everything from this file: edit, add, remove or reorder members here
  * without touching any layout component.
  *
- * IMPORTANT: every profile below is a fictional development placeholder (status "placeholder"). The names and emails
- * (non-deliverable example.com addresses) are stand-ins, not company officers. Profiles are shown without photographs. Replace each
- * profile with approved details and set its status to "approved" before launch.
+ * STATUS: all six profiles below were approved by the company on 13 December 2026. A new or unconfirmed profile is
+ * added with status "pending" and switched to "approved" once its appointment and email address are confirmed.
  *
- * Publication gate: placeholder profiles render in development (marked "Placeholder profile") but are withheld from
+ * Publication gate: pending profiles render in development (marked "Pending approval") but are withheld from
  * production builds, which show a neutral "profiles coming soon" notice instead. Set
  * NEXT_PUBLIC_SHOW_PLACEHOLDER_PROFILES=true only for a private review build, never for the live site.
  */
 
 export type TeamCategory = "executive" | "management";
-export type ProfileStatus = "placeholder" | "approved";
+export type ProfileStatus = "pending" | "approved";
 
 export interface TeamMember {
   id: string;
   name: string;
   role: string;
-  /** Responsibility-focused summary, 30–45 words. No qualifications, employers, years, achievements or credentials. */
+  /** Responsibility-focused summary, 25–35 words. No qualifications, employers, years, achievements or credentials. */
   description: string;
   email: string;
   category: TeamCategory;
@@ -29,123 +28,79 @@ export interface TeamMember {
 
 export const TEAM: readonly TeamMember[] = [
   {
-    id: "ceo",
-    name: "Jordan Example",
+    id: "tumas-attard",
+    name: "Tumas Attard",
     role: "Chief Executive Officer (CEO)",
     description:
-      "Responsible for setting the company’s overall direction and investment priorities, leading the executive team and ensuring that strategy, partnerships and day-to-day decisions remain aligned with long-term commercial value and responsible business practice.",
-    email: "jordan.example@example.com",
+      "Leads KSP Investments and sets its overall direction, guiding investment priorities, partnerships and executive decisions so that the company’s activities remain aligned with long-term commercial value and responsible business practice.",
+    email: "tumas.attard@ksp-investments.com",
     category: "executive",
     order: 1,
-    status: "placeholder",
+    status: "approved",
   },
   {
-    id: "managing-director",
-    name: "Morgan Sample",
-    role: "Managing Director",
+    id: "aron-weinmann",
+    name: "Aron Weinmann",
+    role: "Finance Director",
     description:
-      "Oversees day-to-day operations and the delivery of company initiatives, coordinating teams, resources and processes so that investment, advisory and partnership activities are carried out efficiently, consistently and in line with agreed strategic objectives.",
-    email: "morgan.sample@example.com",
-    category: "executive",
-    order: 2,
-    status: "placeholder",
-  },
-  {
-    id: "cfo",
-    name: "Avery Example",
-    role: "Chief Financial Officer (CFO)",
-    description:
-      "Oversees financial planning, budgeting and reporting, supporting sound resource allocation and financial discipline across the business while working with leadership to assess the financial implications of investment opportunities and strategic decisions.",
-    email: "avery.example@example.com",
+      "Oversees the company’s financial direction, including planning, budgeting and reporting, and works with leadership to assess the financial implications of investment opportunities and to maintain sound financial discipline across the business.",
+    email: "aron.weinmann@ksp-investments.com",
     category: "management",
     order: 1,
-    status: "placeholder",
+    status: "approved",
   },
   {
-    id: "cio",
-    name: "Riley Sample",
-    role: "Chief Investment Officer (CIO)",
+    id: "josef-stern",
+    name: "Josef Stern",
+    role: "Finance Manager",
     description:
-      "Leads the evaluation and structuring of investment opportunities, defining assessment criteria, coordinating due diligence and guiding portfolio decisions so that every investment reflects the company’s priorities, risk appetite and long-term commercial objectives.",
-    email: "riley.sample@example.com",
+      "Manages day-to-day financial operations, from accounts and cash flow to budgets and periodic reporting, providing accurate information that supports the Finance Director and informs decisions across the company’s investment activities.",
+    email: "josef.stern@ksp-investments.com",
     category: "management",
     order: 2,
-    status: "placeholder",
+    status: "approved",
   },
   {
-    id: "investment-partner",
-    name: "Casey Example",
-    role: "Investment Partner",
+    id: "finn-harrison",
+    name: "Finn Harrison",
+    role: "Sales Manager",
     description:
-      "Works closely with leadership to identify, assess and develop investment opportunities across selected sectors, maintaining relationships with potential partners and contributing commercial insight to investment discussions and ongoing portfolio development.",
-    email: "casey.example@example.com",
+      "Develops relationships with prospective clients and partners, leading early conversations and presenting the company’s investment focus clearly, so that each new opportunity is matched with the right areas of expertise.",
+    email: "finn.harrison@ksp-investments.com",
     category: "management",
     order: 3,
-    status: "placeholder",
+    status: "approved",
   },
   {
-    id: "corporate-strategy",
-    name: "Quinn Sample",
-    role: "Director of Corporate Strategy",
+    id: "james-bennett",
+    name: "James Bennett",
+    role: "Sales Manager",
     description:
-      "Shapes the company’s strategic planning by reviewing markets, priorities and growth options, then translating long-term objectives into practical initiatives that guide investment, partnership and organisational decisions across the wider business.",
-    email: "quinn.sample@example.com",
+      "Manages client enquiries from first contact through to follow-up, coordinating meetings, information and next steps so that prospective clients and partners receive a clear, responsive and well-organised experience.",
+    email: "james.bennett@ksp-investments.com",
     category: "management",
     order: 4,
-    status: "placeholder",
+    status: "approved",
   },
   {
-    id: "business-development",
-    name: "Rowan Example",
-    role: "Head of Business Development",
+    id: "laura-marone",
+    name: "Laura Marone",
+    role: "Sales Manager",
     description:
-      "Identifies and develops new business opportunities and relationships, coordinating initial conversations with prospective partners and clients and helping to align commercial opportunities with the company’s investment focus and areas of expertise.",
-    email: "rowan.example@example.com",
+      "Identifies new commercial opportunities and maintains ongoing relationships with existing contacts, sharing market feedback with leadership and helping to align sales activity with the company’s strategic and investment priorities.",
+    email: "laura.marone@ksp-investments.com",
     category: "management",
     order: 5,
-    status: "placeholder",
-  },
-  {
-    id: "research-risk",
-    name: "Elliot Sample",
-    role: "Head of Research & Risk Management",
-    description:
-      "Leads market and sector research and oversees the identification and assessment of risks, providing structured analysis that supports informed investment decisions, responsible governance and the ongoing review of opportunities and existing commitments.",
-    email: "elliot.sample@example.com",
-    category: "management",
-    order: 6,
-    status: "placeholder",
-  },
-  {
-    id: "international-partnerships",
-    name: "Harper Example",
-    role: "Director of International Partnerships",
-    description:
-      "Develops and maintains relationships with partners across international markets, coordinating collaboration opportunities, cross-border initiatives and partner communication, and ensuring each relationship supports the company’s commercial objectives and long-term partnership approach.",
-    email: "harper.example@example.com",
-    category: "management",
-    order: 7,
-    status: "placeholder",
-  },
-  {
-    id: "technology-innovation",
-    name: "Sasha Sample",
-    role: "Head of Technology & Innovation",
-    description:
-      "Leads the company’s technology strategy and digital capabilities, evaluating innovative solutions, overseeing internal systems and supporting the assessment of technology-driven opportunities across investment, advisory and partnership activities, with security and reliability in focus.",
-    email: "sasha.sample@example.com",
-    category: "management",
-    order: 8,
-    status: "placeholder",
+    status: "approved",
   },
 ];
 
-/** Placeholders are shown in development, or in a private review build that opts in. Never on the live site. */
-export const SHOW_PLACEHOLDER_PROFILES =
+/** Pending profiles are shown in development, or in a private review build that opts in. Never on the live site. */
+export const SHOW_PENDING_PROFILES =
   process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_PLACEHOLDER_PROFILES === "true";
 
-export const isPlaceholder = (m: TeamMember) => m.status !== "approved";
+export const isPending = (m: TeamMember) => m.status !== "approved";
 
 /** Members of a category that may be displayed, in display order. */
 export const membersOf = (category: TeamCategory): TeamMember[] =>
-  TEAM.filter((m) => m.category === category && (SHOW_PLACEHOLDER_PROFILES || !isPlaceholder(m))).sort((a, b) => a.order - b.order);
+  TEAM.filter((m) => m.category === category && (SHOW_PENDING_PROFILES || !isPending(m))).sort((a, b) => a.order - b.order);

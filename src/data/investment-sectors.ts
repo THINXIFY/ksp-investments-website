@@ -136,7 +136,7 @@ export const INVESTMENT_SECTORS: readonly InvestmentSector[] = [
     title: "Maritime & Shipping",
     description: "Shipping businesses, port infrastructure, maritime services and marine transportation solutions.",
     group: "real-assets",
-    image: { src: encodeURI("/images/Investment Section home/Dusk at the Container Port-6.png"), alt: "Container cranes along a port terminal at dusk", position: "50% 55%" },
+    image: { src: encodeURI("/images/Investment Section home/Dusk at the Container Port-6.jpg"), alt: "Container cranes along a port terminal at dusk", position: "50% 55%" },
   },
   {
     slug: "education-edtech",

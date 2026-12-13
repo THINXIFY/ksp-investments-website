@@ -53,7 +53,7 @@ export const PARTNER_TYPES: readonly { title: string; text: string; areas: reado
     title: "Technology & Innovation Partners",
     text: "Technology companies and innovators whose capabilities can strengthen businesses and create new services.",
     areas: ["Technology integration", "Digital transformation projects", "Innovation programmes"],
-    image: { src: home("Cinematic Server Room Corridor-2.png"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
+    image: { src: home("Cinematic Server Room Corridor-2.jpg"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
   },
   {
     title: "International Business Partners",
@@ -68,17 +68,17 @@ export const OBJECTIVES: readonly { title: string; text: string; image: Photo }[
   {
     title: "Access to New Markets",
     text: "Partnerships can open regions, sectors and customer groups that are difficult to reach alone.",
-    image: { src: slider("Sunrise Over the Modern Skyline-1.png"), alt: "A glass tower and city skyline at sunrise", position: "70% 55%" },
+    image: { src: slider("Sunrise Over the Modern Skyline-1.jpg"), alt: "A glass tower and city skyline at sunrise", position: "70% 55%" },
   },
   {
     title: "Complementary Business Expertise",
     text: "Combining different skills and experience can lead to better-informed decisions on both sides.",
-    image: { src: slider("Waterfront Strategy Meeting in Valletta-3.png"), alt: "Colleagues in discussion around a meeting table beside a harbour view", position: "58% 45%" },
+    image: { src: slider("Waterfront Strategy Meeting in Valletta-3.jpg"), alt: "Colleagues in discussion around a meeting table beside a harbour view", position: "58% 45%" },
   },
   {
     title: "Strategic Commercial Opportunities",
     text: "Working together can make larger or more complex opportunities practical to pursue.",
-    image: { src: home("Dusk Reflections in the Corporate Plaza-1.png"), alt: "Glass office towers and a landscaped plaza at dusk", position: "65% 50%" },
+    image: { src: home("Dusk Reflections in the Corporate Plaza-1.jpg"), alt: "Glass office towers and a landscaped plaza at dusk", position: "65% 50%" },
   },
   {
     title: "Innovation & Business Development",
@@ -89,8 +89,8 @@ export const OBJECTIVES: readonly { title: string; text: string; image: Photo }[
 
 /* 05 Partnership Journey */
 export const JOURNEY: readonly { title: string; text: string; image: Photo }[] = [
-  { title: "Connect", text: "Introduce your business and partnership objectives.", image: { src: slider("Mediterranean Harbor Boardroom View-1.png"), alt: "A boardroom overlooking the Valletta harbour", position: "60% 40%" } },
-  { title: "Explore", text: "Understand shared interests and complementary capabilities.", image: { src: slider("Executive Desk Overlooking Malta Harbor-2.png"), alt: "An executive desk overlooking the Valletta harbour", position: "60% 40%" } },
+  { title: "Connect", text: "Introduce your business and partnership objectives.", image: { src: slider("Mediterranean Harbor Boardroom View-1.jpg"), alt: "A boardroom overlooking the Valletta harbour", position: "60% 40%" } },
+  { title: "Explore", text: "Understand shared interests and complementary capabilities.", image: { src: slider("Executive Desk Overlooking Malta Harbor-2.jpg"), alt: "An executive desk overlooking the Valletta harbour", position: "60% 40%" } },
   { title: "Align", text: "Evaluate potential collaboration and commercial priorities.", image: { src: "/images/ab-governance.jpg", alt: "A boardroom overlooking a city skyline through tall windows", position: "50% 50%" } },
   { title: "Develop", text: "Define appropriate next steps and explore a working relationship.", image: { src: "/images/home-about.webp", alt: "A faceted glass office building at dusk", position: "50% 40%" } },
 ];

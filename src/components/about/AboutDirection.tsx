@@ -24,7 +24,7 @@ const VISION: Panel = {
   word: "Vision",
   text: "To build a forward-thinking investment business that connects capital, innovation and commercial potential across international markets.",
   icon: Eye,
-  img: { src: slider("Sunrise Over the Modern Skyline-1.png"), alt: "A glass tower and city skyline at sunrise", position: "70% 55%" },
+  img: { src: slider("Sunrise Over the Modern Skyline-1.jpg"), alt: "A glass tower and city skyline at sunrise", position: "70% 55%" },
 };
 
 const MISSION: Panel = {
@@ -33,7 +33,7 @@ const MISSION: Panel = {
   word: "Mission",
   text: "To identify business potential, support informed investment decisions and develop relationships focused on lasting commercial value.",
   icon: Target,
-  img: { src: slider("Waterfront Strategy Meeting in Valletta-3.png"), alt: "Colleagues in discussion around a boardroom table overlooking Valletta", position: "58% 50%" },
+  img: { src: slider("Waterfront Strategy Meeting in Valletta-3.jpg"), alt: "Colleagues in discussion around a boardroom table overlooking Valletta", position: "58% 50%" },
 };
 
 /**

@@ -90,7 +90,7 @@ export function SvExpertise() {
           </div>
           <div data-fx="drift" data-fx-speed="44" className="absolute -bottom-6 left-0 hidden w-[34%] lg:block">
             <div className="relative aspect-[3/4] overflow-hidden rounded-[1.5rem] shadow-[0_30px_60px_-30px_rgba(16,16,16,0.55)] ring-[6px] ring-brand-white">
-              <Image src="/images/home-about-img.png" alt="" fill sizes="16vw" quality={75} className="object-cover" />
+              <Image src="/images/home-about-img.jpg" alt="" fill sizes="16vw" quality={75} className="object-cover" />
             </div>
           </div>
         </div>

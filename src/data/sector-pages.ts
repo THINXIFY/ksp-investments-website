@@ -122,7 +122,7 @@ export const SECTOR_PAGES: Record<string, SectorPage> = {
     hero: {
       lines: ["Cleaner Power.", "Lasting Demand."],
       description: "Renewable generation, energy storage and power infrastructure that support a lower-carbon economy.",
-      image: { src: home("Renewable Energy at Dusk-4.png"), alt: "Wind turbines and solar panels at dusk", position: "60% 50%" },
+      image: { src: home("Renewable Energy at Dusk-4.jpg"), alt: "Wind turbines and solar panels at dusk", position: "60% 50%" },
     },
     overview: {
       heading: ["Energy Shapes", "Every Economy."],
@@ -216,7 +216,7 @@ export const SECTOR_PAGES: Record<string, SectorPage> = {
         "Artificial intelligence is moving from research into everyday operations, supporting tasks from customer service and forecasting to quality control and design.",
         "We focus on applications with clear commercial value, responsible use of data and the ability to scale, rather than on technology for its own sake.",
       ],
-      image: { src: home("Cinematic Server Room Corridor-2.png"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
+      image: { src: home("Cinematic Server Room Corridor-2.jpg"), alt: "A long corridor of illuminated server racks", position: "50% 50%" },
       detail: { src: "/images/pillar-technology.jpg", alt: "A corridor of server racks in a modern data centre", position: "50% 50%" },
     },
     areas: [
@@ -304,7 +304,7 @@ export const SECTOR_PAGES: Record<string, SectorPage> = {
         "We look at manufacturers with specialised capabilities, established customer relationships and the capacity to invest in efficiency and quality.",
       ],
       image: { src: "/images/ab-industry.jpg", alt: "A yellow industrial robot arm on a production line", position: "50% 50%" },
-      detail: { src: home("Automated Factory Robotic Assembly Line-5.png"), alt: "Robotic arms on an automated assembly line", position: "45% 50%" },
+      detail: { src: home("Automated Factory Robotic Assembly Line-5.jpg"), alt: "Robotic arms on an automated assembly line", position: "45% 50%" },
     },
     areas: [
       { title: "Advanced Manufacturing", text: "Precision production using modern processes and digital controls.", icon: Factory },
@@ -417,7 +417,7 @@ export const SECTOR_PAGES: Record<string, SectorPage> = {
         "We consider businesses that combine scientific credibility, regulatory discipline and services that make care more effective and accessible.",
       ],
       image: { src: "/images/ab-health.jpg", alt: "Two scientists working in a bright, modern laboratory", position: "50% 50%" },
-      detail: { src: home("Modern Laboratory Research Scene-3.png"), alt: "Researchers working in a modern laboratory", position: "55% 50%" },
+      detail: { src: home("Modern Laboratory Research Scene-3.jpg"), alt: "Researchers working in a modern laboratory", position: "55% 50%" },
     },
     areas: [
       { title: "Healthcare Services", text: "Clinics, care providers and specialist services meeting growing demand.", icon: Stethoscope },
@@ -493,7 +493,7 @@ export const SECTOR_PAGES: Record<string, SectorPage> = {
     hero: {
       lines: ["Global Trade.", "Carried by Sea."],
       description: "Shipping businesses, port infrastructure and maritime services that carry much of the world's trade.",
-      image: { src: home("Dusk at the Container Port-6.png"), alt: "Container cranes along a port terminal at dusk", position: "50% 55%" },
+      image: { src: home("Dusk at the Container Port-6.jpg"), alt: "Container cranes along a port terminal at dusk", position: "50% 55%" },
     },
     overview: {
       heading: ["The Sea Connects", "Global Markets."],

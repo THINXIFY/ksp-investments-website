@@ -521,6 +521,46 @@
   to { clip-path: inset(0 0 0 0 round 2rem); transform: none; filter: none; }
 }
 
+/* Hero opening (first load only): a jade line draws across the frame, then the frame opens like a curtain. */
+@keyframes hero-curtain-line {
+  0% { transform: scaleX(0); opacity: 1; }
+  45% { transform: scaleX(1); opacity: 1; }
+  70%, 100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes hero-curtain-top {
+  0%, 42% { transform: translateY(0); }
+  100% { transform: translateY(-101%); }
+}
+@keyframes hero-curtain-bottom {
+  0%, 42% { transform: translateY(0); }
+  100% { transform: translateY(101%); }
+}
+/* Logo watermark: the swoosh draws on, the letters wipe in behind it, then the mark settles to a faint watermark. */
+@keyframes hero-mark-arc {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes hero-mark-letters {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes hero-mark-settle {
+  0%, 55% { opacity: 0.16; }
+  100% { opacity: 0.06; }
+}
+.hero-curtain, .hero-mark-arc { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-curtain { display: block; }
+  .hero-curtain-line { animation: hero-curtain-line 0.9s 0.25s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .hero-curtain-top { animation: hero-curtain-top 1.5s 0.25s cubic-bezier(0.76, 0, 0.24, 1) both; }
+  .hero-curtain-bottom { animation: hero-curtain-bottom 1.5s 0.25s cubic-bezier(0.76, 0, 0.24, 1) both; }
+  .hero-mark-arc { display: block; animation: hero-mark-arc 2.2s 0.5s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .hero-mark-letters { animation: hero-mark-letters 1.3s 0.85s cubic-bezier(0.65, 0, 0.35, 1) both; }
+  .hero-mark { animation: hero-mark-settle 3.6s 0.4s ease-in-out both; }
+}
+.hero-mark { opacity: 0.06; }
+
 /* Hero ambient background (HP-01 polish): slow, low-contrast movement only. */
 @keyframes hero-aurora-a {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
