@@ -28,12 +28,12 @@ export interface TeamMember {
 
 export const TEAM: readonly TeamMember[] = [
   {
-    id: "tumas-attard",
-    name: "Tumas Attard",
+    id: "t-attard",
+    name: "T. Attard",
     role: "Chief Executive Officer (CEO)",
     description:
       "Leads KSP Investments and sets its overall direction, guiding investment priorities, partnerships and executive decisions so that the company’s activities remain aligned with long-term commercial value and responsible business practice.",
-    email: "tumas.attard@ksp-investments.com",
+    email: "t.attard@ksp-investments.com",
     category: "executive",
     order: 1,
     status: "approved",
